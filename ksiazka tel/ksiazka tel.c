@@ -18,7 +18,7 @@ typedef struct Kontakt {
 } Kontakt;
 
 // Funkcje do zarzadzania ksiazka telefoniczna
-Kontakt* dodajKontakt(Kontakt* head, int id, const char* nazwisko, const char* imie, const char* adres, const char* telefon);
+Kontakt* addContact(Kontakt* head, int id, const char* nazwisko, const char* imie, const char* adres, const char* telefon);
 void usunKontakt(Kontakt** head, int id);
 void edytujKontakt(Kontakt* head, int id);
 void wyswietlKontakty(Kontakt* head);
@@ -39,7 +39,7 @@ int main() {
     int opcja, id;
     char nazwisko[MAX_LEN], imie[MAX_LEN], adres[MAX_LEN], telefon[MAX_LEN];
 
-    while (1) {4                                                                             //menu z opcjami
+    while (1) {                                                                             //menu z opcjami
         printf("\nKsi¹¿ka telefoniczna\n");
         printf("1. Dodaj kontakt\n");
         printf("2. Usuñ kontakt\n");
@@ -67,7 +67,7 @@ int main() {
                 wczytajDane(adres, MAX_LEN);
                 printf("Podaj telefon: ");
                 wczytajDane(telefon, MAX_LEN);
-                lista = dodajKontakt(lista, id, nazwisko, imie, adres, telefon);
+                lista = addContact(lista, id, nazwisko, imie, adres, telefon);
                 break;
             case 2:     //usuwanie kontaktu
                 printf("Podaj ID kontaktu do usuniêcia: ");
@@ -126,7 +126,8 @@ int main() {
 
 // Funkcje do zarzadzania ksiazka telefoniczna
 
-Kontakt* dodajKontakt(Kontakt* head, int id, const char* nazwisko, const char* imie, const char* adres, const char* telefon) {   //Funkcja tworzy nowy kontakt, przypisuje mu dane i dodaje go na początek listy
+Kontakt* addContact(Kontakt* head, int id, const char* nazwisko, const char* imie, const char* adres, const char* telefon) {
+    Kontakt* nowy = (Kontakt*)malloc(sizeof(Kontakt));
     nowy->id = id;
     strncpy(nowy->nazwisko, nazwisko, MAX_LEN);
     strncpy(nowy->imie, imie, MAX_LEN);

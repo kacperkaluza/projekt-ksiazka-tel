@@ -1,0 +1,156 @@
+\doxysection{main.\+c File Reference}
+\label{main_8c}\index{main.c@{main.c}}
+{\ttfamily \#include $<$stdio.\+h$>$}\newline
+{\ttfamily \#include $<$stdlib.\+h$>$}\newline
+{\ttfamily \#include $<$string.\+h$>$}\newline
+\doxysubsubsection*{Data Structures}
+\begin{DoxyCompactItemize}
+\item 
+struct \textbf{ Kontakt}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Macros}
+\begin{DoxyCompactItemize}
+\item 
+\#define \textbf{ MAX\+\_\+\+LEN}~100
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+typedef struct Kontakt \textbf{ Kontakt}
+\end{DoxyCompactItemize}
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\textbf{ Kontakt} $\ast$ \textbf{ dodaj\+Kontakt} (\textbf{ Kontakt} $\ast$head, int id, const char $\ast$nazwisko, const char $\ast$imie, const char $\ast$adres, const char $\ast$telefon)
+\item 
+void \textbf{ usun\+Kontakt} (\textbf{ Kontakt} $\ast$$\ast$head, int id)
+\item 
+void \textbf{ edytuj\+Kontakt} (\textbf{ Kontakt} $\ast$head, int id)
+\item 
+void \textbf{ wyswietl\+Kontakty} (\textbf{ Kontakt} $\ast$head)
+\item 
+\textbf{ Kontakt} $\ast$ \textbf{ szukaj\+Kontakt} (\textbf{ Kontakt} $\ast$head, int id)
+\item 
+void \textbf{ sortuj\+Kontakty} (\textbf{ Kontakt} $\ast$$\ast$head, int($\ast$porownaj)(\textbf{ Kontakt} $\ast$, \textbf{ Kontakt} $\ast$), int rosnaco)
+\item 
+int \textbf{ porownaj\+Po\+ID} (\textbf{ Kontakt} $\ast$a, \textbf{ Kontakt} $\ast$b)
+\item 
+int \textbf{ porownaj\+Po\+Nazwisku} (\textbf{ Kontakt} $\ast$a, \textbf{ Kontakt} $\ast$b)
+\item 
+int \textbf{ porownaj\+Po\+Imieniu} (\textbf{ Kontakt} $\ast$a, \textbf{ Kontakt} $\ast$b)
+\item 
+int \textbf{ porownaj\+Po\+Telefonie} (\textbf{ Kontakt} $\ast$a, \textbf{ Kontakt} $\ast$b)
+\item 
+void \textbf{ zapisz\+Do\+Pliku} (\textbf{ Kontakt} $\ast$head, const char $\ast$filename)
+\item 
+\textbf{ Kontakt} $\ast$ \textbf{ wczytaj\+ZPliku} (const char $\ast$filename)
+\item 
+void \textbf{ wczytaj\+Dane} (char $\ast$buffer, int size)
+\item 
+int \textbf{ main} ()
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Macro Definition Documentation}
+\index{main.c@{main.c}!MAX\_LEN@{MAX\_LEN}}
+\index{MAX\_LEN@{MAX\_LEN}!main.c@{main.c}}
+\doxysubsubsection{MAX\_LEN}
+{\footnotesize\ttfamily \label{main_8c_aabf4f709c8199e41cf279c77112345fe} 
+\#define MAX\+\_\+\+LEN~100}
+
+
+
+\doxysubsection{Typedef Documentation}
+\index{main.c@{main.c}!Kontakt@{Kontakt}}
+\index{Kontakt@{Kontakt}!main.c@{main.c}}
+\doxysubsubsection{Kontakt}
+{\footnotesize\ttfamily \label{main_8c_a1d857872a0ba5b1cee813de9e1a379da} 
+typedef struct Kontakt Kontakt}
+
+
+
+\doxysubsection{Function Documentation}
+\index{main.c@{main.c}!dodajKontakt@{dodajKontakt}}
+\index{dodajKontakt@{dodajKontakt}!main.c@{main.c}}
+\doxysubsubsection{dodajKontakt()}
+{\footnotesize\ttfamily \label{main_8c_ad14aff5dd0b2a94f3d3f000f9e2d9a9b} 
+\textbf{ Kontakt} $\ast$ dodaj\+Kontakt (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{head}{, }\item[{int}]{id}{, }\item[{const char $\ast$}]{nazwisko}{, }\item[{const char $\ast$}]{imie}{, }\item[{const char $\ast$}]{adres}{, }\item[{const char $\ast$}]{telefon}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!edytujKontakt@{edytujKontakt}}
+\index{edytujKontakt@{edytujKontakt}!main.c@{main.c}}
+\doxysubsubsection{edytujKontakt()}
+{\footnotesize\ttfamily \label{main_8c_aca90cc75c01136144793e6cf36a760b8} 
+void edytuj\+Kontakt (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{head}{, }\item[{int}]{id}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!main@{main}}
+\index{main@{main}!main.c@{main.c}}
+\doxysubsubsection{main()}
+{\footnotesize\ttfamily \label{main_8c_ae66f6b31b5ad750f1fe042a706a4e3d4} 
+int main (\begin{DoxyParamCaption}{}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!porownajPoID@{porownajPoID}}
+\index{porownajPoID@{porownajPoID}!main.c@{main.c}}
+\doxysubsubsection{porownajPoID()}
+{\footnotesize\ttfamily \label{main_8c_a0be765c9585e3291ec67a119f3e50617} 
+int porownaj\+Po\+ID (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{a}{, }\item[{\textbf{ Kontakt} $\ast$}]{b}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!porownajPoImieniu@{porownajPoImieniu}}
+\index{porownajPoImieniu@{porownajPoImieniu}!main.c@{main.c}}
+\doxysubsubsection{porownajPoImieniu()}
+{\footnotesize\ttfamily \label{main_8c_a933f0b08a34ab47921d70b7ef43dfdfa} 
+int porownaj\+Po\+Imieniu (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{a}{, }\item[{\textbf{ Kontakt} $\ast$}]{b}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!porownajPoNazwisku@{porownajPoNazwisku}}
+\index{porownajPoNazwisku@{porownajPoNazwisku}!main.c@{main.c}}
+\doxysubsubsection{porownajPoNazwisku()}
+{\footnotesize\ttfamily \label{main_8c_abd4ac723df03f4980cda1280ea04f9fc} 
+int porownaj\+Po\+Nazwisku (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{a}{, }\item[{\textbf{ Kontakt} $\ast$}]{b}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!porownajPoTelefonie@{porownajPoTelefonie}}
+\index{porownajPoTelefonie@{porownajPoTelefonie}!main.c@{main.c}}
+\doxysubsubsection{porownajPoTelefonie()}
+{\footnotesize\ttfamily \label{main_8c_aa629d09ab3e1792729ca435b3143bfb5} 
+int porownaj\+Po\+Telefonie (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{a}{, }\item[{\textbf{ Kontakt} $\ast$}]{b}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!sortujKontakty@{sortujKontakty}}
+\index{sortujKontakty@{sortujKontakty}!main.c@{main.c}}
+\doxysubsubsection{sortujKontakty()}
+{\footnotesize\ttfamily \label{main_8c_a5bdb6ba73e11bfac3d98cad3c98241cb} 
+void sortuj\+Kontakty (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$$\ast$}]{head}{, }\item[{int($\ast$}]{porownaj~}{)(\textbf{ Kontakt} $\ast$, \textbf{ Kontakt} $\ast$), }\item[{int}]{rosnaco}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!szukajKontakt@{szukajKontakt}}
+\index{szukajKontakt@{szukajKontakt}!main.c@{main.c}}
+\doxysubsubsection{szukajKontakt()}
+{\footnotesize\ttfamily \label{main_8c_ac9f693546ad3529aa9692e55e2757896} 
+\textbf{ Kontakt} $\ast$ szukaj\+Kontakt (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{head}{, }\item[{int}]{id}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!usunKontakt@{usunKontakt}}
+\index{usunKontakt@{usunKontakt}!main.c@{main.c}}
+\doxysubsubsection{usunKontakt()}
+{\footnotesize\ttfamily \label{main_8c_a01f14080ff0209b87fb8b507f0459295} 
+void usun\+Kontakt (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$$\ast$}]{head}{, }\item[{int}]{id}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!wczytajDane@{wczytajDane}}
+\index{wczytajDane@{wczytajDane}!main.c@{main.c}}
+\doxysubsubsection{wczytajDane()}
+{\footnotesize\ttfamily \label{main_8c_a308b5159cf1b956699d08276c779c31b} 
+void wczytaj\+Dane (\begin{DoxyParamCaption}\item[{char $\ast$}]{buffer}{, }\item[{int}]{size}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!wczytajZPliku@{wczytajZPliku}}
+\index{wczytajZPliku@{wczytajZPliku}!main.c@{main.c}}
+\doxysubsubsection{wczytajZPliku()}
+{\footnotesize\ttfamily \label{main_8c_a3aa06da38a647040ef16548ed44789aa} 
+\textbf{ Kontakt} $\ast$ wczytaj\+ZPliku (\begin{DoxyParamCaption}\item[{const char $\ast$}]{filename}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!wyswietlKontakty@{wyswietlKontakty}}
+\index{wyswietlKontakty@{wyswietlKontakty}!main.c@{main.c}}
+\doxysubsubsection{wyswietlKontakty()}
+{\footnotesize\ttfamily \label{main_8c_a78537d89c65d1e9e66fc9d339de01b4c} 
+void wyswietl\+Kontakty (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{head}{}\end{DoxyParamCaption})}
+
+\index{main.c@{main.c}!zapiszDoPliku@{zapiszDoPliku}}
+\index{zapiszDoPliku@{zapiszDoPliku}!main.c@{main.c}}
+\doxysubsubsection{zapiszDoPliku()}
+{\footnotesize\ttfamily \label{main_8c_aa9cb2d739895ea6b2866ede3bb0a6967} 
+void zapisz\+Do\+Pliku (\begin{DoxyParamCaption}\item[{\textbf{ Kontakt} $\ast$}]{head}{, }\item[{const char $\ast$}]{filename}{}\end{DoxyParamCaption})}
+
