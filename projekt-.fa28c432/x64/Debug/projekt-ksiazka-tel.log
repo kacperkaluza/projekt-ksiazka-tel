@@ -1,17 +1,5 @@
-﻿  utils.c
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(9,12): warning C4013: 'strcspn' undefined; assuming extern returning int
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(45,16): warning C4566: character represented by universal-character-name '\u017C' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(45,16): warning C4566: character represented by universal-character-name '\u0107' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(61,16): warning C4566: character represented by universal-character-name '\u017C' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(61,16): warning C4566: character represented by universal-character-name '\u0107' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(77,16): warning C4566: character represented by universal-character-name '\u017C' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(77,16): warning C4566: character represented by universal-character-name '\u0107' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(85,32): warning C4013: 'malloc' undefined; assuming extern returning int
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(87,20): warning C4566: character represented by universal-character-name '\u017C' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(87,20): warning C4566: character represented by universal-character-name '\u0107' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(87,20): warning C4566: character represented by universal-character-name '\u0119' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(93,9): warning C4013: 'memcpy' undefined; assuming extern returning int
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(85,18): warning C4047: 'initializing': 'Contact *' differs in levels of indirection from 'int'
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(113,12): warning C4566: character represented by universal-character-name '\u0119' cannot be represented in the current code page (1252)
-C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\utils\utils.c(122,12): warning C4566: character represented by universal-character-name '\u0119' cannot be represented in the current code page (1252)
-  projekt-ksiazka-tel.vcxproj -> C:\Users\Kacper\Documents\coding\c\projekt-ksiazka-tel\x64\Debug\projekt-ksiazka-tel.exe
+﻿  contact.c
+C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\utils\contact.c(42,13): warning C4013: niezdefiniowany "printf"; przy założeniu, że extern zwraca int
+C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\utils\contact.c(53,24): warning C4013: niezdefiniowany "searchContact"; przy założeniu, że extern zwraca int
+C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\utils\contact.c(53,14): warning C4047: "inicjowanie": "Contact *" różni się w poziomach operatorów pośrednich od "int"
+  projekt-ksiazka-tel.vcxproj -> C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\x64\Debug\projekt-ksiazka-tel.exe

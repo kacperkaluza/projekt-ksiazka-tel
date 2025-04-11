@@ -1,5 +1,6 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 #include "contactType.h"
+#include <stdlib.h>
 #include <string.h>
 
 // -----Funkcje do zarządzania książką telefoniczną-----
@@ -18,6 +19,7 @@ Contact* addContact(Contact* head, int id, char* firstname, char* lastname, char
     strncpy(newContact->address.number, address.number, MAX_LEN);
     strncpy(newContact->address.postal, address.postal, MAX_LEN);
     strncpy(newContact->address.city, address.city, MAX_LEN);
+
 
     newContact->next = head;
     return newContact;
