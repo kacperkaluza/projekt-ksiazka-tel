@@ -1,5 +1,6 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
+#include <stdlib.h>
 #include "contactType.h"
 #include "filename.h"
 
@@ -82,7 +83,7 @@ void readFile(Contact** head, char* filename) {
     Contact* tail = NULL; // ostatni element
 
     while (fread(&temp, sizeof(Contact) - sizeof(Contact*), 1, file) == 1) {
-        Contact* new_contact = malloc(sizeof(Contact));
+        Contact* new_contact = (Contact*)malloc(sizeof(Contact));
         if (new_contact == NULL) {
             printf("Nie można przypisać pamięci");
             fclose(file);

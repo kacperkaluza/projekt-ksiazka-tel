@@ -97,4 +97,3 @@ void showContacts(Contact* head) {
         current = current->next; // zmiana kontaktu na następny w liście
     }
 }
-
