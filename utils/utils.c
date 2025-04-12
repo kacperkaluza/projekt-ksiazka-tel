@@ -72,7 +72,7 @@ void saveFileTxt(Contact* head, const char* filename) {
 }
 
 // odczytaj wszystkie kontakty z pliku i zapisz na liście
-void readFile(Contact** head, char* filename) {
+void readFile(Contact** head, const char* filename) {
     FILE* file = fopen(filename, "r");
     if (file == NULL) {
         printf("Nie można otworzyć pliku.\n");
