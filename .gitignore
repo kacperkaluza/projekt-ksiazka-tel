@@ -56,3 +56,6 @@ Makefile
 # IDE-specific project settings
 *.VC.db
 *.VC.VC.opendb
+
+# Miscellaneous
+UpgradeLog.htm
