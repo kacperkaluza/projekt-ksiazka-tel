@@ -1,4 +1,0 @@
-﻿  utils.c
-C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\utils\utils.c(10,12): warning C4013: niezdefiniowany "strcspn"; przy założeniu, że extern zwraca int
-C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\utils\utils.c(94,9): warning C4013: niezdefiniowany "memcpy"; przy założeniu, że extern zwraca int
-  projekt-ksiazka-tel.vcxproj -> C:\Users\PB\Documents\GitHub\projekt-ksiazka-tel\x64\Debug\projekt-ksiazka-tel.exe
