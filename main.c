@@ -9,17 +9,7 @@
 
 
 
-// znajdywanie kontaktu po id
-Contact* searchContact(Contact* head, int id) {
-    Contact* current = head;
-    while (current != NULL) {
-        if (current->id == id) {
-            return current;
-        }
-        current = current->next;
-    }
-    return NULL;
-}
+
 
 int main() {
     Contact* list = NULL;

@@ -5,6 +5,20 @@
 
 // -----Funkcje do zarządzania książką telefoniczną-----
 
+// znajdywanie kontaktu po id
+Contact* searchContact(Contact* head, int id) {
+    Contact* current = head;
+    while (current != NULL) {
+        if (current->id == id) {
+            return current;
+        }
+        current = current->next;
+    }
+    return NULL;
+}
+
+
+
 // dodaj nowy element do listy
 Contact* addContact(Contact* head, int id, char* firstname, char* lastname, char* phone, Address address) {
     Contact* newContact = (Contact*)malloc(sizeof(Contact));
