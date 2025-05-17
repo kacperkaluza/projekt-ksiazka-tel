@@ -1,8 +1,8 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
-#include "contactType.h"
-#include "filename.h"
+#include "../types/contactType.h"
+#include "file/filename.h"
 
 // Funkcja do wczytywania danych z klawiatury
 void readCharLine(char* buffer, int size) {

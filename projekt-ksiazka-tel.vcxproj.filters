@@ -1,56 +1,52 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Source Files">
-      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    <Filter Include="Views">
+      <UniqueIdentifier>{a7ce8945-61d6-4679-8573-6469f9a5e401}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="Ui">
+      <UniqueIdentifier>{7e3c43d0-c219-40fc-baa4-16c4603bf2f4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Resource Files">
-      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
-      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    <Filter Include="Utils">
+      <UniqueIdentifier>{914a991b-ca18-4e12-9403-43d10c3454e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils\Contact">
+      <UniqueIdentifier>{05429cb1-21cf-490e-805e-dbb5e4b32abb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Utils\File">
+      <UniqueIdentifier>{cd60fc97-70d2-4454-b135-33a3244e3dea}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Types">
+      <UniqueIdentifier>{69f12d05-f50d-449a-a101-99a145a5c5d1}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.c">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\main.c" />
+    <ClCompile Include="src\utils\utils.c">
+      <Filter>Utils</Filter>
     </ClCompile>
-    <ClCompile Include="utils\utils.c">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="src\utils\contact\contact.c">
+      <Filter>Utils\Contact</Filter>
     </ClCompile>
-    <ClCompile Include="utils\filename.c">
-      <Filter>Header Files</Filter>
+    <ClCompile Include="src\utils\file\filename.c">
+      <Filter>Utils\File</Filter>
     </ClCompile>
-    <ClCompile Include="utils\contact.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="resource.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="utils\utils.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="utils\contactType.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="utils\filename.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="utils\contact.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <ResourceCompile Include="projekt-ksiazka-tel.rc">
-      <Filter>Resource Files</Filter>
-    </ResourceCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="types\contactType.h">
+      <Filter>Types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\utils.h">
+      <Filter>Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\contact\contact.h">
+      <Filter>Utils\Contact</Filter>
+    </ClInclude>
+    <ClInclude Include="src\utils\file\filename.h">
+      <Filter>Utils\File</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

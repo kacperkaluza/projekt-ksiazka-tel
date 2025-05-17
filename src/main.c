@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "utils/utils.h"
-#include "utils/contactType.h"
-#include "utils/filename.h"
-#include "utils/contact.h"
+#include "types/contactType.h"
+#include "utils/file/filename.h"
+#include "utils/contact/contact.h"
 
 
 
@@ -107,3 +107,5 @@ int main() {
         }
     }
 }
+
+
