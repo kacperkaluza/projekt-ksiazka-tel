@@ -156,12 +156,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c" />
+    <ClCompile Include="src\ui\Button.c" />
     <ClCompile Include="src\ui\FontConstants.c" />
     <ClCompile Include="src\ui\Label.c" />
     <ClCompile Include="src\ui\TableDisplay.c" />
     <ClCompile Include="src\ui\Window.c" />
     <ClCompile Include="src\utils\contact\contact.c" />
     <ClCompile Include="src\utils\utils.c" />
+    <ClCompile Include="src\views\ContactFormView.c" />
     <ClCompile Include="src\views\MainView.c" />
   </ItemGroup>
   <ItemGroup>
@@ -169,6 +171,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\types\contactType.h" />
+    <ClInclude Include="src\ui\Button.h" />
+    <ClInclude Include="src\ui\Colors.h" />
     <ClInclude Include="src\ui\FontConstants.h" />
     <ClInclude Include="src\ui\Label.h" />
     <ClInclude Include="src\ui\TableDisplay.h" />
@@ -176,6 +180,7 @@
     <ClInclude Include="src\utils\contact\contact.h" />
     <ClInclude Include="src\utils\file\filename.h" />
     <ClInclude Include="src\utils\utils.h" />
+    <ClInclude Include="src\views\ContactFormView.h" />
     <ClInclude Include="src\views\MainView.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

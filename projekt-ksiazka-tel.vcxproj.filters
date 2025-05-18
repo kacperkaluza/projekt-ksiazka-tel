@@ -43,6 +43,12 @@
     <ClCompile Include="src\ui\TableDisplay.c">
       <Filter>Ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\Button.c">
+      <Filter>Ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\views\ContactFormView.c">
+      <Filter>Views</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -74,6 +80,15 @@
     </ClInclude>
     <ClInclude Include="src\types\contactType.h">
       <Filter>Types</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Button.h">
+      <Filter>Ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\views\ContactFormView.h">
+      <Filter>Views</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Colors.h">
+      <Filter>Ui</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
