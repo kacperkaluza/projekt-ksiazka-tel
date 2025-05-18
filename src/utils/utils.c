@@ -64,7 +64,7 @@ void saveFileTxt(Contact* head, const char* filename) {
     }
     Contact* current = head;
     while (current != NULL) {
-        fprintf(file, "%d;%s;%s;%s;%s;%s;%s;%s\n", current->id, current->firstname, current->lastname, current->phone, current->address.street, current->address.number, current->address.postal, current->address.city);
+        fprintf(file, "%d;%s;%s;%s;%s;%s;%s;%s;%s\n", current->id, current->firstname, current->lastname, current->phone, current->address.street, current->address.number, current->address.postal, current->address.city, current->address.country);
         current = current->next;
     }
     fclose(file);
@@ -128,4 +128,7 @@ void getContactDataFromUser(char* firstname, char* lastname, char* phone, Addres
 
     printf("Podaj miasto: ");
     readCharLine(address->city, MAX_LEN);
+
+    printf("Podaj kraj: ");
+    readCharLine(address->country, MAX_LEN);
 }

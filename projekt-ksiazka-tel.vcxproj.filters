@@ -37,14 +37,17 @@
     <ClCompile Include="src\ui\Label.c">
       <Filter>Ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\FontConstants.c">
+      <Filter>Ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\TableDisplay.c">
+      <Filter>Ui</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="types\contactType.h">
-      <Filter>Types</Filter>
-    </ClInclude>
     <ClInclude Include="src\utils\utils.h">
       <Filter>Utils</Filter>
     </ClInclude>
@@ -62,6 +65,15 @@
     </ClInclude>
     <ClInclude Include="src\ui\Label.h">
       <Filter>Ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\FontConstants.h">
+      <Filter>Ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\TableDisplay.h">
+      <Filter>Ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\types\contactType.h">
+      <Filter>Types</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

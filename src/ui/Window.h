@@ -5,6 +5,8 @@
 typedef struct {
     ALLEGRO_DISPLAY* display;
     ALLEGRO_EVENT_QUEUE* queue;
+    int width;  // Add width field
+    int height; // Add height field
 } Window;
 
 Window* window_create(int width, int height, const char* title);

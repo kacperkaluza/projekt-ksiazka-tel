@@ -156,7 +156,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c" />
+    <ClCompile Include="src\ui\FontConstants.c" />
     <ClCompile Include="src\ui\Label.c" />
+    <ClCompile Include="src\ui\TableDisplay.c" />
     <ClCompile Include="src\ui\Window.c" />
     <ClCompile Include="src\utils\contact\contact.c" />
     <ClCompile Include="src\utils\utils.c" />
@@ -166,13 +168,15 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\types\contactType.h" />
+    <ClInclude Include="src\ui\FontConstants.h" />
     <ClInclude Include="src\ui\Label.h" />
+    <ClInclude Include="src\ui\TableDisplay.h" />
     <ClInclude Include="src\ui\Window.h" />
     <ClInclude Include="src\utils\contact\contact.h" />
     <ClInclude Include="src\utils\file\filename.h" />
     <ClInclude Include="src\utils\utils.h" />
     <ClInclude Include="src\views\MainView.h" />
-    <ClInclude Include="types\contactType.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

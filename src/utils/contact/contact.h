@@ -1,4 +1,8 @@
 #pragma once
+
+// Add this before any includes
+#define _CRT_SECURE_NO_WARNINGS
+
 #include "../../types/contactType.h" // Ensure the correct relative path to contactType.h
 
 Contact* searchContact(Contact* head, int id);

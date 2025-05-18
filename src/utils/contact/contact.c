@@ -17,8 +17,6 @@ Contact* searchContact(Contact* head, int id) {
     return NULL;
 }
 
-
-
 // dodaj nowy element do listy
 Contact* addContact(Contact* head, int id, char* firstname, char* lastname, char* phone, Address address) {
     Contact* newContact = (Contact*)malloc(sizeof(Contact));
@@ -33,7 +31,7 @@ Contact* addContact(Contact* head, int id, char* firstname, char* lastname, char
     strncpy(newContact->address.number, address.number, MAX_LEN);
     strncpy(newContact->address.postal, address.postal, MAX_LEN);
     strncpy(newContact->address.city, address.city, MAX_LEN);
-
+    strncpy(newContact->address.country, address.country, MAX_LEN); // Add country
 
     newContact->next = head;
     return newContact;
@@ -75,6 +73,7 @@ void editContact(Contact* head, int id, char* firstname, char* lastname, char* p
         strncpy(contact->address.number, address.number, MAX_LEN);
         strncpy(contact->address.postal, address.postal, MAX_LEN);
         strncpy(contact->address.city, address.city, MAX_LEN);
+        strncpy(contact->address.country, address.country, MAX_LEN); // Add country
 
     }
     else {
@@ -96,8 +95,9 @@ void showContacts(Contact* head) {
         // {numer telefonu}
         // ul. {ulica} {numer domu}
         // {kod pocztowy} {miasto}
+        // {kraj}
 
-        printf("\nid: %d\n %s %s\n %s\n ul. %s %s\n %s %s\n",
+        printf("\nid: %d\n %s %s\n %s\n ul. %s %s\n %s %s\n %s\n",
             current->id,
             current->firstname,
             current->lastname,
@@ -105,7 +105,8 @@ void showContacts(Contact* head) {
             current->address.street,
             current->address.number,
             current->address.postal,
-            current->address.city
+            current->address.city,
+            current->address.country // Show country
         );
 
         current = current->next; // zmiana kontaktu na następny w liście
