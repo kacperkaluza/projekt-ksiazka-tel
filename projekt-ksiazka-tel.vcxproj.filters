@@ -49,7 +49,12 @@
     <ClCompile Include="src\views\ContactFormView.c">
       <Filter>Views</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\IconConstants.c" />
+    <ClCompile Include="src\ui\IconConstants.c">
+      <Filter>Ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\InputField.c">
+      <Filter>Ui</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -91,6 +96,11 @@
     <ClInclude Include="src\ui\Colors.h">
       <Filter>Ui</Filter>
     </ClInclude>
-    <ClInclude Include="src\ui\IconConstants.h" />
+    <ClInclude Include="src\ui\IconConstants.h">
+      <Filter>Ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\InputField.h">
+      <Filter>Ui</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

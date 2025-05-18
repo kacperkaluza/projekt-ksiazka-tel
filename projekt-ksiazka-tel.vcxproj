@@ -163,6 +163,7 @@
     <ClCompile Include="src\ui\Button.c" />
     <ClCompile Include="src\ui\FontConstants.c" />
     <ClCompile Include="src\ui\IconConstants.c" />
+    <ClCompile Include="src\ui\InputField.c" />
     <ClCompile Include="src\ui\Label.c" />
     <ClCompile Include="src\ui\TableDisplay.c" />
     <ClCompile Include="src\ui\Window.c" />
@@ -180,6 +181,7 @@
     <ClInclude Include="src\ui\Colors.h" />
     <ClInclude Include="src\ui\FontConstants.h" />
     <ClInclude Include="src\ui\IconConstants.h" />
+    <ClInclude Include="src\ui\InputField.h" />
     <ClInclude Include="src\ui\Label.h" />
     <ClInclude Include="src\ui\TableDisplay.h" />
     <ClInclude Include="src\ui\Window.h" />
