@@ -28,8 +28,14 @@
     <ClCompile Include="src\utils\contact\contact.c">
       <Filter>Utils\Contact</Filter>
     </ClCompile>
-    <ClCompile Include="src\utils\file\filename.c">
-      <Filter>Utils\File</Filter>
+    <ClCompile Include="src\ui\Window.c">
+      <Filter>Ui</Filter>
+    </ClCompile>
+    <ClCompile Include="src\views\MainView.c">
+      <Filter>Views</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ui\Label.c">
+      <Filter>Ui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -47,6 +53,15 @@
     </ClInclude>
     <ClInclude Include="src\utils\file\filename.h">
       <Filter>Utils\File</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Window.h">
+      <Filter>Ui</Filter>
+    </ClInclude>
+    <ClInclude Include="src\views\MainView.h">
+      <Filter>Views</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Label.h">
+      <Filter>Ui</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
