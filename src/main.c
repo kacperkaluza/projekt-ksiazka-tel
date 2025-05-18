@@ -4,6 +4,7 @@
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_ttf.h>
+#include <allegro5/allegro_image.h>
 #include <stdio.h>
 #include "views/MainView.h"
 #include "utils/contact/contact.h"
@@ -39,6 +40,11 @@ int main() {
 
     if (!al_install_mouse()) {
         fprintf(stderr, "Failed to initialize mouse!\n");
+        return -1;
+    }
+
+    if (!al_init_image_addon()) {
+        fprintf(stderr, "Failed to initialize image addon!\n");
         return -1;
     }
 

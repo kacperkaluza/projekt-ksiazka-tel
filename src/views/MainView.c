@@ -4,21 +4,39 @@
 #include <stdlib.h>
 #include "../ui/Label.h"
 #include "../ui/TableDisplay.h"
+#include "../ui/Button.h"
+#include "../ui/Colors.h"
+#include "../ui/IconConstants.h" // Add IconConstants header
 #include "../types/contactType.h"
 #include "../utils/contact/contact.h"
 #include <stdio.h>
 #include "../ui/FontConstants.h"
+#include "ContactFormView.h"
+
 // Extern declaration to access contact_head from main.c
 extern Contact* contact_head;
 
+// Forward declarations
+static void add_contact_button_click(void* user_data);
+static void handle_contact_submit(Contact* contact, void* user_data);
+
 void main_view_create(int width, int height, const char* title) {
-    // Initialize fonts with smaller size (18 instead of 24)
+    // Initialize fonts and icons
     font_constants_init(18);
+    icon_constants_init();
+    
     Window* window = window_create(width, height, title);
     if (!window) return;
+    
+    // Register contact form submit callback
+    contact_form_set_submit_callback(handle_contact_submit, window);
+    
     main_view_loop(window);
     window_destroy(window);
+    
+    // Cleanup
     font_constants_cleanup();
+    icon_constants_cleanup();
 }
 
 void main_view_loop(Window* window) {
@@ -31,12 +49,28 @@ void main_view_loop(Window* window) {
     int x = 10, y = 40;
     int row_height = 32;  // Reduced from 40 for smaller font
     
-    // Adjusted column widths for Polish headers
-    int col_widths[] = { 40, 100, 120, 120, 160, 100, 80 };
+    // Adjusted column widths for smaller font and Polish headers
+    int col_widths[] = { 40, 100, 100, 120, 160, 100, 80 };
     
     // Updated headers to Polish
     const char* headers[] = { "ID", "Imię", "Nazwisko", "Telefon", "Adres", "Miasto", "Kraj" };
     int header_count = 7;
+    
+    // Create the "Add Contact" button - using the icon constant
+    Button* add_button = button_create_with_icon(
+        window->width - 180, 10,  // Position in top right corner
+        160, 30,                  // Button size
+        COLOR_BUTTON_GREEN,       // Green background color
+        COLOR_BUTTON_TEXT,        // White text color
+        "Dodaj Kontakt", FONT_TYPE_BOLD, // Label and font
+        icon_constants_get(ICON_ADD)    // Using the icon constant
+    );
+    
+    // Set button click handler
+    button_set_click_handler(add_button, add_contact_button_click, window);
+
+    // Force initial redraw
+    need_redraw = true;
 
     while (running) {
         // Recalculate max_visible_rows in case window is resized
@@ -54,9 +88,6 @@ void main_view_loop(Window* window) {
         // Calculate how many rows fit in available height
         max_visible_rows = available_height / row_height;
         if (max_visible_rows < 1) max_visible_rows = 1;
-        
-        printf("Window height: %d, Available height: %d, Row height: %d, Max visible rows: %d\n",
-               window_height, available_height, row_height, max_visible_rows);
 
         ALLEGRO_EVENT ev;
         al_wait_for_event(window->queue, &ev);
@@ -64,49 +95,49 @@ void main_view_loop(Window* window) {
         if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
             running = false;
         }
+        
+        // Handle button events
+        if (button_handle_event(add_button, &ev)) {
+            // Button was clicked, need_redraw is set inside the callback if needed
+        }
+        
         // Handle keyboard for scrolling
         if (ev.type == ALLEGRO_EVENT_KEY_DOWN) {
             if (ev.keyboard.keycode == ALLEGRO_KEY_DOWN) {
                 ++scroll_row;
                 need_redraw = true;
-                printf("KEY DOWN pressed, scroll_row=%d\n", scroll_row);
             } else if (ev.keyboard.keycode == ALLEGRO_KEY_UP) {
                 --scroll_row;
                 need_redraw = true;
-                printf("KEY UP pressed, scroll_row=%d\n", scroll_row);
             } else if (ev.keyboard.keycode == ALLEGRO_KEY_PGDN) {
                 scroll_row += max_visible_rows;
                 need_redraw = true;
-                printf("PAGE DOWN pressed, scroll_row=%d\n", scroll_row);
             } else if (ev.keyboard.keycode == ALLEGRO_KEY_PGUP) {
                 scroll_row -= max_visible_rows;
                 need_redraw = true;
-                printf("PAGE UP pressed, scroll_row=%d\n", scroll_row);
             }
         }
         // Handle mouse wheel for scrolling
         if (ev.type == ALLEGRO_EVENT_MOUSE_AXES) {
-            // Debug info - print mouse event info
-            int mouse_event_count = 0;
-            mouse_event_count++;
-            printf("Mouse event #%d: dx=%d, dy=%d, dz=%d, x=%d, y=%d\n", 
-                   mouse_event_count, ev.mouse.dx, ev.mouse.dy, ev.mouse.dz, 
-                   ev.mouse.x, ev.mouse.y);
-                   
             // Check if mouse wheel was moved
             if (ev.mouse.dz != 0) {
                 // Scroll more lines at once for better feel
                 int scroll_amount = 3;
                 if (ev.mouse.dz < 0) { // scroll down (wheel away from user)
                     scroll_row += scroll_amount;
-                    need_redraw = true;
-                    printf("Mouse wheel DOWN, scroll_row=%d\n", scroll_row);
                 } else if (ev.mouse.dz > 0) { // scroll up (wheel toward user)
                     scroll_row -= scroll_amount;
-                    need_redraw = true;
-                    printf("Mouse wheel UP, scroll_row=%d\n", scroll_row);
                 }
+                need_redraw = true;
             }
+        }
+
+        if (ev.type == ALLEGRO_EVENT_DISPLAY_LOST) {
+            // Handle display lost
+            need_redraw = true;
+        } else if (ev.type == ALLEGRO_EVENT_DISPLAY_FOUND) {
+            // Handle display found - force redraw
+            need_redraw = true;
         }
 
         // Get total number of rows
@@ -121,17 +152,17 @@ void main_view_loop(Window* window) {
 
         // Only redraw when needed
         if (need_redraw) {
-            al_clear_to_color(al_map_rgb(255, 255, 255));
+            // Set the target to the backbuffer before drawing
+            al_set_target_backbuffer(window->display);
+            
+            al_clear_to_color(COLOR_BACKGROUND);
 
             FontType fontType = FONT_TYPE_DISPLAY;
 
-            draw_label(10, 10, "Lista Kontaków:", al_map_rgb(0, 0, 0), fontType);
+            draw_label(10, 10, "Lista Kontaków:", COLOR_TEXT, fontType);
             
-            // Debug info on screen
-            char debug_buf[128];
-            sprintf_s(debug_buf, sizeof(debug_buf), "Total rows: %d, Visible rows: %d, Scroll row: %d", 
-                    total_rows, max_visible_rows, scroll_row);
-            draw_label(10, window->height - 30, debug_buf, al_map_rgb(0, 0, 0), fontType);
+            // Draw the add contact button
+            button_draw(add_button);
 
             table_display_draw(
                 x, y,
@@ -140,9 +171,9 @@ void main_view_loop(Window* window) {
                 headers,
                 contact_head,
                 fontType,
-                al_map_rgb(0, 0, 0),      // header color
-                al_map_rgb(0, 0, 0),      // cell color
-                al_map_rgb(0, 0, 0),      // grid color
+                COLOR_TABLE_HEADER,   // Header color
+                COLOR_TABLE_CELL,     // Cell color
+                COLOR_GRID_LINE,      // Grid color
                 scroll_row,
                 max_visible_rows
             );
@@ -150,5 +181,43 @@ void main_view_loop(Window* window) {
             al_flip_display();
             need_redraw = false;
         }
+    }
+    
+    // Clean up resources
+    button_destroy(add_button);
+}
+
+// Button click handler for add contact button
+static void add_contact_button_click(void* user_data) {
+    Window* window = (Window*)user_data;
+    
+    printf("Add Contact button clicked!\n");
+    
+    // Open the contact form with no contact to edit (new contact)
+    contact_form_view_create(window, NULL);
+}
+
+// Contact form submit callback
+static void handle_contact_submit(Contact* contact, void* user_data) {
+    Window* window = (Window*)user_data;
+    
+    if (contact) {
+        printf("Contact form submitted: %s %s\n", contact->firstname, contact->lastname);
+        
+        // Add the new contact to the list with a new ID
+        int new_id = 0;  // Find the next available ID
+        Contact* current = contact_head;
+        while (current) {
+            if (current->id > new_id) {
+                new_id = current->id;
+            }
+            current = current->next;
+        }
+        new_id++; // Increment to get the next available ID
+        
+        // Create a new contact and add it to the list
+        Address addr = contact->address;
+        contact_head = addContact(contact_head, new_id, 
+            contact->firstname, contact->lastname, contact->phone, addr);
     }
 }

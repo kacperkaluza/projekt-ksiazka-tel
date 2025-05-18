@@ -76,6 +76,7 @@
     <Allegro_AddonColor>true</Allegro_AddonColor>
     <Allegro_AddonPrimitives>true</Allegro_AddonPrimitives>
     <Allegro_LibraryType>DynamicDebug</Allegro_LibraryType>
+    <Allegro_AddonImage>true</Allegro_AddonImage>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Allegro_AddonTTF>true</Allegro_AddonTTF>
@@ -83,6 +84,7 @@
     <Allegro_AddonColor>true</Allegro_AddonColor>
     <Allegro_AddonPrimitives>true</Allegro_AddonPrimitives>
     <Allegro_LibraryType>StaticMonolithRelease</Allegro_LibraryType>
+    <Allegro_AddonImage>true</Allegro_AddonImage>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Allegro_AddonTTF>true</Allegro_AddonTTF>
@@ -90,6 +92,7 @@
     <Allegro_AddonColor>true</Allegro_AddonColor>
     <Allegro_AddonPrimitives>true</Allegro_AddonPrimitives>
     <Allegro_LibraryType>DynamicDebug</Allegro_LibraryType>
+    <Allegro_AddonImage>true</Allegro_AddonImage>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Allegro_AddonTTF>true</Allegro_AddonTTF>
@@ -97,6 +100,7 @@
     <Allegro_AddonColor>true</Allegro_AddonColor>
     <Allegro_AddonPrimitives>true</Allegro_AddonPrimitives>
     <Allegro_LibraryType>StaticMonolithRelease</Allegro_LibraryType>
+    <Allegro_AddonImage>true</Allegro_AddonImage>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -156,12 +160,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c" />
+    <ClCompile Include="src\ui\Button.c" />
     <ClCompile Include="src\ui\FontConstants.c" />
+    <ClCompile Include="src\ui\IconConstants.c" />
+    <ClCompile Include="src\ui\InputField.c" />
     <ClCompile Include="src\ui\Label.c" />
     <ClCompile Include="src\ui\TableDisplay.c" />
     <ClCompile Include="src\ui\Window.c" />
     <ClCompile Include="src\utils\contact\contact.c" />
     <ClCompile Include="src\utils\utils.c" />
+    <ClCompile Include="src\views\ContactFormView.c" />
     <ClCompile Include="src\views\MainView.c" />
   </ItemGroup>
   <ItemGroup>
@@ -169,13 +177,18 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\types\contactType.h" />
+    <ClInclude Include="src\ui\Button.h" />
+    <ClInclude Include="src\ui\Colors.h" />
     <ClInclude Include="src\ui\FontConstants.h" />
+    <ClInclude Include="src\ui\IconConstants.h" />
+    <ClInclude Include="src\ui\InputField.h" />
     <ClInclude Include="src\ui\Label.h" />
     <ClInclude Include="src\ui\TableDisplay.h" />
     <ClInclude Include="src\ui\Window.h" />
     <ClInclude Include="src\utils\contact\contact.h" />
     <ClInclude Include="src\utils\file\filename.h" />
     <ClInclude Include="src\utils\utils.h" />
+    <ClInclude Include="src\views\ContactFormView.h" />
     <ClInclude Include="src\views\MainView.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
