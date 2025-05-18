@@ -111,44 +111,56 @@ void button_draw(Button* button) {
                      button->x + button->width, button->y + button->height, 
                      COLOR_BUTTON_BORDER, 1.0); // Use color constant
     
-    float content_x = button->x + button->width / 2;
-    float content_y = button->y + button->height / 2;
+    // Get font for text measurements
+    ALLEGRO_FONT* font = font_constants_get(button->font_type);
     
-    // Draw icon (if present)
+    // Calculate text width if we have a label and font
+    int text_width = 0;
+    int font_height = 0;
+    if (button->label && font) {
+        text_width = al_get_text_width(font, button->label);
+        font_height = al_get_font_line_height(font);
+    }
+    
+    // Calculate icon dimensions if we have an icon
+    int icon_width = 0;
+    int icon_height = 0;
     if (button->icon) {
-        int icon_width = al_get_bitmap_width(button->icon);
-        int icon_height = al_get_bitmap_height(button->icon);
+        icon_width = al_get_bitmap_width(button->icon);
+        icon_height = al_get_bitmap_height(button->icon);
+    }
+    
+    // Calculate total content width (icon + spacing + text)
+    int padding = 10; // Space between icon and text
+    int total_width = 0;
+    
+    if (button->icon && button->label) {
+        total_width = icon_width + padding + text_width;
+    } else if (button->icon) {
+        total_width = icon_width;
+    } else if (button->label) {
+        total_width = text_width;
+    }
+    
+    // Calculate starting position to center the content
+    float start_x = button->x + (button->width - total_width) / 2;
+    float center_y = button->y + button->height / 2;
+    
+    // Draw icon if present
+    if (button->icon) {
+        float icon_y = center_y - icon_height / 2;
+        al_draw_bitmap(button->icon, start_x, icon_y, 0);
         
-        // If we also have a label, position the icon to the left
-        if (button->label) {
-            // Position icon to left of center
-            float icon_x = content_x - icon_width - 5;
-            float icon_y = content_y - icon_height / 2;
-            al_draw_bitmap(button->icon, icon_x, icon_y, 0);
-            
-            // Adjust label position to the right
-            content_x += icon_width / 2 + 5;
-        } else {
-            // Center the icon if no label
-            float icon_x = content_x - icon_width / 2;
-            float icon_y = content_y - icon_height / 2;
-            al_draw_bitmap(button->icon, icon_x, icon_y, 0);
+        // If we have a label, move the starting position for text
+        if (button->label && font) {
+            start_x += icon_width + padding;
         }
     }
     
-    // Draw label text (if present)
-    if (button->label) {
-        ALLEGRO_FONT* font = font_constants_get(button->font_type);
-        if (font) {
-            // Center text horizontally, position vertically
-            int text_width = al_get_text_width(font, button->label);
-            int font_height = al_get_font_line_height(font);
-            
-            float text_x = content_x - text_width / 2;
-            float text_y = content_y - font_height / 2;
-            
-            al_draw_text(font, button->text_color, text_x, text_y, 0, button->label);
-        }
+    // Draw label text if present
+    if (button->label && font) {
+        float text_y = center_y - font_height / 2;
+        al_draw_text(font, button->text_color, start_x, text_y, 0, button->label);
     }
 }
 

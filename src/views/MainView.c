@@ -6,6 +6,7 @@
 #include "../ui/TableDisplay.h"
 #include "../ui/Button.h"
 #include "../ui/Colors.h"
+#include "../ui/IconConstants.h" // Add IconConstants header
 #include "../types/contactType.h"
 #include "../utils/contact/contact.h"
 #include <stdio.h>
@@ -17,12 +18,13 @@ extern Contact* contact_head;
 
 // Forward declarations
 static void add_contact_button_click(void* user_data);
-static ALLEGRO_BITMAP* load_plus_icon();
 static void handle_contact_submit(Contact* contact, void* user_data);
 
 void main_view_create(int width, int height, const char* title) {
-    // Initialize fonts with smaller size (18)
+    // Initialize fonts and icons
     font_constants_init(18);
+    icon_constants_init();
+    
     Window* window = window_create(width, height, title);
     if (!window) return;
     
@@ -31,7 +33,10 @@ void main_view_create(int width, int height, const char* title) {
     
     main_view_loop(window);
     window_destroy(window);
+    
+    // Cleanup
     font_constants_cleanup();
+    icon_constants_cleanup();
 }
 
 void main_view_loop(Window* window) {
@@ -51,15 +56,14 @@ void main_view_loop(Window* window) {
     const char* headers[] = { "ID", "Imię", "Nazwisko", "Telefon", "Adres", "Miasto", "Kraj" };
     int header_count = 7;
     
-    // Create the "Add Contact" button
-    ALLEGRO_BITMAP* plus_icon = load_plus_icon();
+    // Create the "Add Contact" button - using the icon constant
     Button* add_button = button_create_with_icon(
         window->width - 180, 10,  // Position in top right corner
         160, 30,                  // Button size
         COLOR_BUTTON_GREEN,       // Green background color
         COLOR_BUTTON_TEXT,        // White text color
         "Dodaj Kontakt", FONT_TYPE_BOLD, // Label and font
-        plus_icon                  // Plus icon
+        icon_constants_get(ICON_ADD)    // Using the icon constant
     );
     
     // Set button click handler
@@ -170,37 +174,6 @@ void main_view_loop(Window* window) {
     
     // Clean up resources
     button_destroy(add_button);
-    if (plus_icon) {
-        al_destroy_bitmap(plus_icon);
-    }
-}
-
-// Function to load plus icon bitmap
-static ALLEGRO_BITMAP* load_plus_icon() {
-    // Create a small bitmap for plus icon (16x16)
-    ALLEGRO_BITMAP* icon = al_create_bitmap(16, 16);
-    if (!icon) return NULL;
-    
-    // Store current target and set our icon as target
-    ALLEGRO_BITMAP* prev_target = al_get_target_bitmap();
-    al_set_target_bitmap(icon);
-    
-    // Clear with transparent background
-    al_clear_to_color(al_map_rgba(0, 0, 0, 0));
-    
-    // Draw plus sign (white)
-    ALLEGRO_COLOR white = COLOR_WHITE;
-    
-    // Horizontal line
-    al_draw_filled_rectangle(4, 7, 12, 9, white);
-    
-    // Vertical line
-    al_draw_filled_rectangle(7, 4, 9, 12, white);
-    
-    // Restore previous target
-    al_set_target_bitmap(prev_target);
-    
-    return icon;
 }
 
 // Button click handler for add contact button

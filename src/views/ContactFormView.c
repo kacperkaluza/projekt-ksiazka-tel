@@ -5,6 +5,7 @@
 #include "../ui/Button.h"
 #include "../ui/FontConstants.h"
 #include "../ui/Colors.h"
+#include "../ui/IconConstants.h" // Add IconConstants header
 #include "../utils/contact/contact.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,7 +53,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     form->window = form_window;
     form->contact = contact_to_edit;
     
-    // Create buttons
+    // Create buttons with icons
     form->save_button = button_create(
         form_width - 200, form_height - 50,  // Position at bottom right
         80, 30,                              // Size

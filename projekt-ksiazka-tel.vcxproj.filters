@@ -49,6 +49,7 @@
     <ClCompile Include="src\views\ContactFormView.c">
       <Filter>Views</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\IconConstants.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -90,5 +91,6 @@
     <ClInclude Include="src\ui\Colors.h">
       <Filter>Ui</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\IconConstants.h" />
   </ItemGroup>
 </Project>
