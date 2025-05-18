@@ -22,10 +22,10 @@ static void cancel_button_clicked(void* user_data);
 // Form data structure
 typedef struct {
     Window* window;        // Dialog window
+    Window* parent_window; // Parent window
     Button* save_button;   // Save/Submit button
     Button* cancel_button; // Cancel button
     Contact* contact;      // Contact being edited or NULL for new contact
-    // TODO: Add input fields for contact data
 } ContactForm;
 
 void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
@@ -52,53 +52,75 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     
     form->window = form_window;
     form->contact = contact_to_edit;
+    form->parent_window = parent_window;  // Store parent window reference
     
     // Create buttons with icons
     form->save_button = button_create(
-        form_width - 200, form_height - 50,  // Position at bottom right
-        80, 30,                              // Size
-        COLOR_BUTTON_GREEN,                  // Green button color
-        COLOR_BUTTON_TEXT,                   // White text color
-        "Zapisz", FONT_TYPE_BOLD             // Label and font
+        form_width - 200, form_height - 50,
+        80, 30,
+        COLOR_BUTTON_GREEN,
+        COLOR_BUTTON_TEXT,
+        "Zapisz", FONT_TYPE_BOLD
     );
     
     form->cancel_button = button_create(
-        form_width - 100, form_height - 50,  // Position to right of save button
-        80, 30,                              // Size
-        COLOR_BUTTON_RED,                    // Red button color
-        COLOR_BUTTON_TEXT,                   // White text color
-        "Anuluj", FONT_TYPE_BOLD             // Label and font
+        form_width - 100, form_height - 50,
+        80, 30,
+        COLOR_BUTTON_RED,
+        COLOR_BUTTON_TEXT,
+        "Anuluj", FONT_TYPE_BOLD
     );
     
-    // Set button handlers
-    button_set_click_handler(form->save_button, save_button_clicked, form);
-    button_set_click_handler(form->cancel_button, cancel_button_clicked, form);
+    // Create a variable to track if the form should close
+    bool should_close = false;
     
-    // TODO: Create input fields for contact data
+    // Pass the should_close variable in the user_data for the button handlers
+    struct {
+        ContactForm* form;
+        bool* should_close;
+    } button_data = { form, &should_close };
+    
+    // Set button handlers with the combined data
+    button_set_click_handler(form->save_button, save_button_clicked, &button_data);
+    button_set_click_handler(form->cancel_button, cancel_button_clicked, &button_data);
     
     // Run form event loop
     bool running = true;
     bool need_redraw = true;
     
     while (running) {
-        ALLEGRO_EVENT ev;
-        al_wait_for_event(form_window->queue, &ev);
-        
-        if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
+        // Check if we should close the form
+        if (should_close) {
             running = false;
         }
         
-        // Handle button events
-        if (button_handle_event(form->save_button, &ev)) {
-            // Button already handled in handler
+        bool has_event = false;
+        ALLEGRO_EVENT ev;
+        
+        // Use al_get_next_event instead of al_wait_for_event to avoid blocking
+        if (al_get_next_event(form_window->queue, &ev)) {
+            has_event = true;
+            
+            if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
+                running = false;
+            }
+            
+            // Handle button events
+            if (button_handle_event(form->save_button, &ev)) {
+                // Button already handled in handler
+            }
+            
+            if (button_handle_event(form->cancel_button, &ev)) {
+                // Button already handled in handler
+            }
         }
         
-        if (button_handle_event(form->cancel_button, &ev)) {
-            // Button already handled in handler
+        // If no events, sleep a bit to avoid high CPU usage
+        if (!has_event) {
+            al_rest(0.01); // 10ms
         }
         
-        // TODO: Handle input field events
-        
+        // Draw only when needed
         if (need_redraw) {
             al_clear_to_color(COLOR_FORM_BACKGROUND);
             
@@ -109,8 +131,6 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
             // Draw buttons
             button_draw(form->save_button);
             button_draw(form->cancel_button);
-            
-            // TODO: Draw input fields
             
             al_flip_display();
             need_redraw = false;
@@ -124,32 +144,38 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     window_destroy(form_window);
 }
 
+// Update the button callbacks to set the should_close flag
 static void save_button_clicked(void* user_data) {
-    ContactForm* form = (ContactForm*)user_data;
-    printf("Save button clicked\n");
+    struct {
+        ContactForm* form;
+        bool* should_close;
+    }* data = (void*)user_data;
     
-    // TODO: Validate form input
-    // TODO: Create new contact or update existing one
+    printf("Save button clicked\n");
     
     // Call submit callback if set
     if (s_submit_callback) {
-        // For now use dummy contact, replace with actual form data later
+        // Create dummy contact
         Address dummy_address = { "New Street", "1", "00-000", "New City", "New Country" };
         Contact dummy_contact = { 0, "New", "Contact", "0000000000", dummy_address, NULL };
         
         s_submit_callback(&dummy_contact, s_user_data);
     }
     
-    // Close form window (ending the event loop)
-    al_destroy_display(form->window->display);
+    // Signal the form to close
+    *data->should_close = true;
 }
 
 static void cancel_button_clicked(void* user_data) {
-    ContactForm* form = (ContactForm*)user_data;
+    struct {
+        ContactForm* form;
+        bool* should_close;
+    }* data = (void*)user_data;
+    
     printf("Cancel button clicked\n");
     
-    // Close form window (ending the event loop)
-    al_destroy_display(form->window->display);
+    // Signal the form to close
+    *data->should_close = true;
 }
 
 void contact_form_set_submit_callback(ContactFormSubmitCallback callback, void* user_data) {

@@ -132,6 +132,14 @@ void main_view_loop(Window* window) {
             }
         }
 
+        if (ev.type == ALLEGRO_EVENT_DISPLAY_LOST) {
+            // Handle display lost
+            need_redraw = true;
+        } else if (ev.type == ALLEGRO_EVENT_DISPLAY_FOUND) {
+            // Handle display found - force redraw
+            need_redraw = true;
+        }
+
         // Get total number of rows
         int total_rows = 0;
         for (Contact* c = contact_head; c; c = c->next) ++total_rows;
@@ -144,6 +152,9 @@ void main_view_loop(Window* window) {
 
         // Only redraw when needed
         if (need_redraw) {
+            // Set the target to the backbuffer before drawing
+            al_set_target_backbuffer(window->display);
+            
             al_clear_to_color(COLOR_BACKGROUND);
 
             FontType fontType = FONT_TYPE_DISPLAY;
