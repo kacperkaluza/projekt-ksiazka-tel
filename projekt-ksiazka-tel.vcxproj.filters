@@ -67,6 +67,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="docs\MainView.md" />
+    <None Include="docs\ContactFormView.md" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\utils\utils.h">

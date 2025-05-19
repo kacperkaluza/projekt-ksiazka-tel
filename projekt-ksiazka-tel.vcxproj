@@ -176,6 +176,8 @@
     <ClCompile Include="src\views\MainView.c" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="docs\ContactFormView.md" />
+    <None Include="docs\MainView.md" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
