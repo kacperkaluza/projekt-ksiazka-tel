@@ -15,23 +15,31 @@
 
 #define MAX_FORM_FIELDS 8
 
-// Static variables
+/**
+ * @brief Statyczny wskaźnik na callback obsługujący zatwierdzenie formularza kontaktu.
+ */
 static ContactFormSubmitCallback s_submit_callback = NULL;
+
+/**
+ * @brief Statyczny wskaźnik na dane użytkownika przekazywane do callbacka.
+ */
 static void* s_user_data = NULL;
 
-// Forward declarations for button handlers
+// Deklaracje funkcji obsługujących kliknięcia przycisków
 static void save_button_clicked(void* user_data);
 static void cancel_button_clicked(void* user_data);
 
-// Form data structure
+/**
+ * @brief Struktura przechowująca dane formularza kontaktu.
+ */
 typedef struct {
-    Window* window;        // Dialog window
-    Window* parent_window; // Parent window
-    Button* save_button;   // Save/Submit button
-    Button* cancel_button; // Cancel button
-    Contact* contact;      // Contact being edited or NULL for new contact
+    Window* window;        ///< Okno dialogowe formularza
+    Window* parent_window; ///< Okno nadrzędne
+    Button* save_button;   ///< Przycisk zapisu
+    Button* cancel_button; ///< Przycisk anulowania
+    Contact* contact;      ///< Edytowany kontakt lub NULL dla nowego
 
-    // Input fields
+    // Pola wejściowe
     InputField* firstname_field;
     InputField* lastname_field;
     InputField* phone_field;
@@ -41,20 +49,26 @@ typedef struct {
     InputField* city_field;
     InputField* country_field;
 
-    // Array for easy iteration through fields
+    // Tablica dla łatwej iteracji po polach
     InputField* fields[MAX_FORM_FIELDS];
     int field_count;
 
-    // Currently focused field
+    // Indeks aktualnie aktywnego pola
     int focused_field_index;
 } ContactForm;
 
+/**
+ * @brief Tworzy i wyświetla formularz kontaktu (dodawanie/edycja).
+ *
+ * @param parent_window Okno nadrzędne, do którego należy formularz.
+ * @param contact_to_edit Kontakt do edycji lub NULL dla nowego kontaktu.
+ */
 void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
-    // Create new window for the form
+    // Utwórz nowe okno dla formularza
     int form_width = 400;
     int form_height = 500;
 
-    // Calculate position to center the form on parent window
+    // Wyśrodkuj formularz względem okna nadrzędnego
     int parent_width = parent_window ? parent_window->width : 800;
     int parent_height = parent_window ? parent_window->height : 600;
 
@@ -64,14 +78,14 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     Window* form_window = window_create(form_width, form_height, "Formularz Kontaktu");
     if (!form_window) return;
 
-    // Create form structure
+    // Utwórz strukturę formularza
     ContactForm* form = (ContactForm*)malloc(sizeof(ContactForm));
     if (!form) {
         window_destroy(form_window);
         return;
     }
 
-    // Initialize form
+    // Inicjalizuj strukturę formularza
     memset(form, 0, sizeof(ContactForm));
     form->window = form_window;
     form->contact = contact_to_edit;
@@ -79,7 +93,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     form->field_count = 0;
     form->focused_field_index = -1;
 
-    // Create input fields
+    // Utwórz pola wejściowe
     int field_width = 350;
     int field_height = 30;
     int field_x = (form_width - field_width) / 2;
@@ -87,7 +101,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     int field_spacing = field_height + 35;
     FontType field_font = FONT_TYPE_DISPLAY;
 
-    // First Name field
+    // Pole: Imię
     form->firstname_field = input_field_create(
         field_x, field_y,
         field_width, field_height,
@@ -97,7 +111,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->firstname_field;
 
-    // Last Name field
+    // Pole: Nazwisko
     field_y += field_spacing;
     form->lastname_field = input_field_create(
         field_x, field_y,
@@ -108,7 +122,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->lastname_field;
 
-    // Phone field
+    // Pole: Telefon
     field_y += field_spacing;
     form->phone_field = input_field_create(
         field_x, field_y,
@@ -119,7 +133,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->phone_field;
 
-    // Address Fields - Street
+    // Pole: Ulica
     field_y += field_spacing;
     form->street_field = input_field_create(
         field_x, field_y,
@@ -130,7 +144,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->street_field;
 
-    // Address Fields - Number (positioned to the right of street)
+    // Pole: Numer (obok ulicy)
     form->number_field = input_field_create(
         field_x + field_width * 0.75, field_y,
         field_width * 0.25, field_height,
@@ -140,7 +154,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->number_field;
 
-    // Address Fields - Postal Code
+    // Pole: Kod pocztowy
     field_y += field_spacing;
     form->postal_code_field = input_field_create(
         field_x, field_y,
@@ -151,7 +165,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->postal_code_field;
 
-    // Address Fields - City (positioned to the right of postal code)
+    // Pole: Miasto (obok kodu pocztowego)
     form->city_field = input_field_create(
         field_x + field_width * 0.35, field_y,
         field_width * 0.65, field_height,
@@ -161,7 +175,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->city_field;
 
-    // Address Fields - Country
+    // Pole: Kraj
     field_y += field_spacing;
     form->country_field = input_field_create(
         field_x, field_y,
@@ -172,7 +186,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     );
     form->fields[form->field_count++] = form->country_field;
 
-    // If we're editing a contact, populate fields
+    // Jeśli edytujemy kontakt, wypełnij pola danymi kontaktu
     if (contact_to_edit) {
         input_field_set_text(form->firstname_field, contact_to_edit->firstname);
         input_field_set_text(form->lastname_field, contact_to_edit->lastname);
@@ -184,13 +198,13 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         input_field_set_text(form->country_field, contact_to_edit->address.country);
     }
 
-    // Set focus to first field
+    // Ustaw fokus na pierwsze pole
     if (form->field_count > 0) {
         form->focused_field_index = 0;
         input_field_set_focus(form->fields[0], true);
     }
 
-    // Create buttons with icons
+    // Utwórz przyciski z ikonami
     form->save_button = button_create_with_icon(
         form_width - 200, form_height - 50,
         80, 30,
@@ -209,10 +223,10 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         icon_constants_get(ICON_DELETE)
     );
 
-    // Create a variable to track if the form should close
+    // Zmienna śledząca czy formularz powinien się zamknąć
     bool should_close = false;
 
-    // Pass the form data to button handlers
+    // Struktura do przekazania danych do handlerów przycisków
     struct ButtonUserData {
         ContactForm* form;
         bool* should_close;
@@ -226,16 +240,16 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     cancel_data->form = form;
     cancel_data->should_close = &should_close;
 
-    // Set button handlers
+    // Ustaw obsługę kliknięć przycisków
     button_set_click_handler(form->save_button, save_button_clicked, save_data);
     button_set_click_handler(form->cancel_button, cancel_button_clicked, cancel_data);
 
-    // Run form event loop
+    // Główna pętla obsługi formularza
     bool running = true;
     bool need_redraw = true;
 
     while (running) {
-        // Check if we should close the form
+        // Sprawdź czy należy zamknąć formularz
         if (should_close) {
             running = false;
         }
@@ -243,7 +257,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         bool has_event = false;
         ALLEGRO_EVENT ev;
 
-        // Use al_get_next_event instead of al_wait_for_event to avoid blocking
+        // Pobierz zdarzenie (nieblokująco)
         if (al_get_next_event(form_window->queue, &ev)) {
             has_event = true;
 
@@ -251,35 +265,31 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
                 running = false;
             }
 
-            // Handle button events
+            // Obsługa zdarzeń przycisków
             if (button_handle_event(form->save_button, &ev)) {
-                // Button already handled in handler
                 need_redraw = true;
             }
             else if (button_handle_event(form->cancel_button, &ev)) {
-                // Button already handled in handler
                 need_redraw = true;
             }
             else {
-                // Handle input field events
+                // Obsługa zdarzeń pól wejściowych
                 bool handled = false;
 
-                // First try the focused field
+                // Najpierw spróbuj obsłużyć pole z fokusem
                 if (form->focused_field_index >= 0 &&
                     form->focused_field_index < form->field_count) {
                     handled = input_field_handle_event(form->fields[form->focused_field_index], &ev);
-
-                    // Trigger redraw when input field handles an event
                     if (handled) {
                         need_redraw = true;
                     }
                 }
 
-                // If not handled, try all fields
+                // Jeśli nie obsłużono, sprawdź wszystkie pola
                 if (!handled) {
                     for (int i = 0; i < form->field_count; i++) {
                         if (input_field_handle_event(form->fields[i], &ev)) {
-                            // If a field handled the event, update focus
+                            // Zmień fokus na to pole
                             if (i != form->focused_field_index) {
                                 if (form->focused_field_index >= 0) {
                                     input_field_set_focus(form->fields[form->focused_field_index], false);
@@ -293,21 +303,21 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
                     }
                 }
 
-                // Handle Tab key for focus navigation
+                // Obsługa klawisza Tab do nawigacji po polach
                 if (ev.type == ALLEGRO_EVENT_KEY_DOWN && ev.keyboard.keycode == ALLEGRO_KEY_TAB) {
                     if (form->focused_field_index >= 0) {
                         input_field_set_focus(form->fields[form->focused_field_index], false);
 
-                        // Move to next field or wrap around
+                        // Przejdź do następnego lub poprzedniego pola
                         if (ev.keyboard.modifiers & ALLEGRO_KEYMOD_SHIFT) {
-                            // Shift+Tab goes backward
+                            // Shift+Tab - wstecz
                             form->focused_field_index--;
                             if (form->focused_field_index < 0) {
                                 form->focused_field_index = form->field_count - 1;
                             }
                         }
                         else {
-                            // Tab goes forward
+                            // Tab - do przodu
                             form->focused_field_index++;
                             if (form->focused_field_index >= form->field_count) {
                                 form->focused_field_index = 0;
@@ -321,16 +331,16 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
             }
         }
 
-        // If no events, sleep a bit to avoid high CPU usage
+        // Jeśli nie było zdarzeń, uśpij na chwilę by nie obciążać CPU
         if (!has_event) {
             al_rest(0.01); // 10ms
         }
 
-        // Draw only when needed
+        // Rysuj tylko gdy potrzeba
         if (need_redraw) {
             al_clear_to_color(COLOR_FORM_BACKGROUND);
 
-            // Draw form title
+            // Rysuj tytuł formularza
             FontType title_font = FONT_TYPE_BOLD;
             if (form->contact) {
                 draw_label(20, 20, "Edytuj kontakt", COLOR_TEXT, title_font);
@@ -339,12 +349,12 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
                 draw_label(20, 20, "Dodaj nowy kontakt", COLOR_TEXT, title_font);
             }
 
-            // Draw input fields
+            // Rysuj pola wejściowe
             for (int i = 0; i < form->field_count; i++) {
                 input_field_draw(form->fields[i]);
             }
 
-            // Draw buttons
+            // Rysuj przyciski
             button_draw(form->save_button);
             button_draw(form->cancel_button);
 
@@ -353,7 +363,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         }
     }
 
-    // Clean up
+    // Zwolnij zasoby
     for (int i = 0; i < form->field_count; i++) {
         input_field_destroy(form->fields[i]);
     }
@@ -366,6 +376,13 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     window_destroy(form_window);
 }
 
+/**
+ * @brief Handler kliknięcia przycisku "Zapisz".
+ *
+ * Waliduje pola formularza, tworzy strukturę Contact i wywołuje callback.
+ *
+ * @param user_data Wskaźnik na strukturę ButtonUserData.
+ */
 static void save_button_clicked(void* user_data) {
     struct ButtonUserData {
         ContactForm* form;
@@ -377,7 +394,7 @@ static void save_button_clicked(void* user_data) {
 
     printf("Save button clicked\n");
 
-    // Validate all fields
+    // Walidacja wszystkich pól
     bool all_valid = true;
     for (int i = 0; i < form->field_count; i++) {
         if (!input_field_is_valid(form->fields[i])) {
@@ -392,28 +409,28 @@ static void save_button_clicked(void* user_data) {
     }
 
     if (all_valid) {
-        // Create contact from form data
+        // Utwórz strukturę kontaktu na podstawie danych z formularza
         Contact new_contact;
         memset(&new_contact, 0, sizeof(Contact));
 
-        // Copy ID if editing existing contact
+        // Skopiuj ID jeśli edytujemy istniejący kontakt
         if (form->contact) {
             new_contact.id = form->contact->id;
         }
 
-        // Copy field data to contact
+        // Skopiuj dane z pól do kontaktu
         strncpy(new_contact.firstname, input_field_get_text(form->firstname_field), CONTACT_FIRSTNAME_MAX_LEN - 1);
         strncpy(new_contact.lastname, input_field_get_text(form->lastname_field), CONTACT_LASTNAME_MAX_LEN - 1);
         strncpy(new_contact.phone, input_field_get_text(form->phone_field), CONTACT_PHONE_MAX_LEN - 1);
 
-        // Address fields
+        // Pola adresowe
         strncpy(new_contact.address.street, input_field_get_text(form->street_field), ADDRESS_STREET_MAX_LEN - 1);
         strncpy(new_contact.address.number, input_field_get_text(form->number_field), ADDRESS_NUMBER_MAX_LEN - 1);
         strncpy(new_contact.address.postal, input_field_get_text(form->postal_code_field), ADDRESS_POSTAL_MAX_LEN - 1);
         strncpy(new_contact.address.city, input_field_get_text(form->city_field), ADDRESS_CITY_MAX_LEN - 1);
         strncpy(new_contact.address.country, input_field_get_text(form->country_field), ADDRESS_COUNTRY_MAX_LEN - 1);
 
-        // Ensure null termination
+        // Zapewnij zakończenie zerem
         new_contact.firstname[CONTACT_FIRSTNAME_MAX_LEN - 1] = '\0';
         new_contact.lastname[CONTACT_LASTNAME_MAX_LEN - 1] = '\0';
         new_contact.phone[CONTACT_PHONE_MAX_LEN - 1] = '\0';
@@ -423,16 +440,23 @@ static void save_button_clicked(void* user_data) {
         new_contact.address.city[ADDRESS_CITY_MAX_LEN - 1] = '\0';
         new_contact.address.country[ADDRESS_COUNTRY_MAX_LEN - 1] = '\0';
 
-        // Call submit callback if set
+        // Wywołaj callback jeśli ustawiony
         if (s_submit_callback) {
             s_submit_callback(&new_contact, s_user_data);
         }
 
-        // Close the form
+        // Zamknij formularz
         *data->should_close = true;
     }
 }
 
+/**
+ * @brief Handler kliknięcia przycisku "Anuluj".
+ *
+ * Ustawia flagę zamknięcia formularza.
+ *
+ * @param user_data Wskaźnik na strukturę ButtonUserData.
+ */
 static void cancel_button_clicked(void* user_data) {
     struct ButtonUserData {
         ContactForm* form;
@@ -443,10 +467,16 @@ static void cancel_button_clicked(void* user_data) {
 
     printf("Cancel button clicked\n");
 
-    // Signal the form to close
+    // Ustaw flagę zamknięcia formularza
     *data->should_close = true;
 }
 
+/**
+ * @brief Ustawia callback wywoływany po zatwierdzeniu formularza kontaktu.
+ *
+ * @param callback Funkcja callback.
+ * @param user_data Dodatkowe dane użytkownika przekazywane do callbacka.
+ */
 void contact_form_set_submit_callback(ContactFormSubmitCallback callback, void* user_data) {
     s_submit_callback = callback;
     s_user_data = user_data;

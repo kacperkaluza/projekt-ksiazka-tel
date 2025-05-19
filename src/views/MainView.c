@@ -6,7 +6,7 @@
 #include "../ui/Label.h"
 #include "../ui/TableDisplay.h"
 #include "../ui/Button.h"
-#include "../ui/TextInput.h"  // Add TextInput include
+#include "../ui/TextInput.h"  // Dodaj include TextInput
 #include "../ui/Colors.h"
 #include "../ui/IconConstants.h"
 #include "../types/contactType.h"
@@ -18,17 +18,17 @@
 #include "../ui/DropdownList.h"
 #include "../utils/file/filename.h"
 
-// Extern declaration to access contact_head from main.c
+// Zewnętrzna deklaracja, aby uzyskać dostęp do contact_head z main.c
 extern Contact* contact_head;
 
-// Add global variables to track current sort field and direction
+// Globalne zmienne do śledzenia aktualnego pola i kierunku sortowania
 static SortField current_sort_field = SORT_BY_ID;
 static SortDirection current_sort_direction = SORT_ASCENDING;
 
-// Add global variable for contact filtering
+// Globalna zmienna do filtrowania kontaktów
 static char current_search_text[TEXT_INPUT_MAX_LENGTH] = "";
 
-// Forward declarations for contact actions
+// Deklaracje funkcji obsługujących akcje na kontaktach
 static void add_contact_button_click(void* user_data);
 static void edit_contact_button_click(Contact* contact, void* user_data);
 static void delete_contact_button_click(Contact* contact, void* user_data);
@@ -37,13 +37,22 @@ static void dropdown_item_selected(int index, const char* value, void* user_data
 static void sort_direction_button_click(void* user_data);
 static void update_search_filter(TextInput* search_input);
 
-// Function to check if a contact matches the search text
+/**
+ * @brief Sprawdza, czy dany kontakt pasuje do tekstu wyszukiwania.
+ *
+ * Przeszukuje wszystkie pola tekstowe kontaktu (ID, imię, nazwisko, telefon, adres, miasto, kraj)
+ * ignorując wielkość liter. Jeśli tekst wyszukiwania jest pusty, zwraca true.
+ *
+ * @param contact Wskaźnik na kontakt do sprawdzenia.
+ * @param search_text Tekst wyszukiwania.
+ * @return true jeśli kontakt pasuje do wyszukiwania, false w przeciwnym razie.
+ */
 static bool contact_matches_search(Contact* contact, const char* search_text) {
     if (search_text == NULL || search_text[0] == '\0') {
-        return true;  // Empty search text matches everything
+        return true;  // Pusty tekst wyszukiwania pasuje do wszystkiego
     }
     
-    // Convert search text to lowercase for case-insensitive matching
+    // Zamiana tekstu wyszukiwania na małe litery (ignorowanie wielkości liter)
     char search_lower[TEXT_INPUT_MAX_LENGTH];
     strncpy(search_lower, search_text, TEXT_INPUT_MAX_LENGTH - 1);
     search_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
@@ -52,17 +61,17 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         search_lower[i] = tolower(search_lower[i]);
     }
     
-    // Case-insensitive search in all text fields
+    // Wyszukiwanie (ignorując wielkość liter) we wszystkich polach tekstowych
     char field_lower[TEXT_INPUT_MAX_LENGTH];
     
-    // Check ID (convert to string first)
+    // Sprawdź ID (najpierw konwertuj na string)
     char id_str[20];
     sprintf(id_str, "%d", contact->id);
     if (strstr(id_str, search_lower) != NULL) {
         return true;
     }
     
-    // Check firstname
+    // Sprawdź imię
     strncpy(field_lower, contact->firstname, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
@@ -72,7 +81,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         return true;
     }
     
-    // Check lastname
+    // Sprawdź nazwisko
     strncpy(field_lower, contact->lastname, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
@@ -82,7 +91,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         return true;
     }
     
-    // Check phone
+    // Sprawdź telefon
     strncpy(field_lower, contact->phone, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
@@ -92,8 +101,8 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         return true;
     }
     
-    // Check address fields
-    // Street
+    // Sprawdź pola adresowe
+    // Ulica
     strncpy(field_lower, contact->address.street, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
@@ -103,7 +112,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         return true;
     }
     
-    // City
+    // Miasto
     strncpy(field_lower, contact->address.city, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
@@ -113,7 +122,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         return true;
     }
     
-    // Country
+    // Kraj
     strncpy(field_lower, contact->address.country, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
@@ -123,23 +132,35 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
         return true;
     }
     
-    // No matches found
+    // Nie znaleziono dopasowania
     return false;
 }
 
-// Update search filter from text input
+/**
+ * @brief Aktualizuje globalny filtr wyszukiwania na podstawie tekstu z pola tekstowego.
+ *
+ * @param search_input Wskaźnik na pole tekstowe wyszukiwania.
+ */
 static void update_search_filter(TextInput* search_input) {
     const char* search_text = text_input_get_text(search_input);
     strncpy(current_search_text, search_text, TEXT_INPUT_MAX_LENGTH - 1);
     current_search_text[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
-    printf("Search filter updated to: %s\n", current_search_text);
+    printf("Filtr wyszukiwania zaktualizowany na: %s\n", current_search_text);
 }
 
-// Dropdown item selection callback
+/**
+ * @brief Callback wywoływany po wybraniu elementu z listy rozwijanej sortowania.
+ *
+ * Ustawia pole sortowania i sortuje kontakty według wybranego kryterium.
+ *
+ * @param index Indeks wybranego elementu.
+ * @param value Tekst wybranego elementu.
+ * @param user_data Dodatkowe dane użytkownika (nieużywane).
+ */
 static void dropdown_item_selected(int index, const char* value, void* user_data) {
-    printf("Dropdown item selected: index=%d, value=%s\n", index, value);
+    printf("Wybrano element z listy: index=%d, wartość=%s\n", index, value);
     
-    // Set sort field based on dropdown selection
+    // Ustaw pole sortowania na podstawie wyboru z listy
     switch (index) {
         case 0: current_sort_field = SORT_BY_ID; break;
         case 1: current_sort_field = SORT_BY_FIRSTNAME; break;
@@ -151,20 +172,26 @@ static void dropdown_item_selected(int index, const char* value, void* user_data
         default: current_sort_field = SORT_BY_ID; break;
     }
     
-    // Sort contacts using the selected field and current direction
+    // Sortuj kontakty według wybranego pola i aktualnego kierunku
     contact_head = sortContacts(contact_head, current_sort_field, current_sort_direction);
 }
 
-// Sort direction button click handler
+/**
+ * @brief Obsługuje kliknięcie przycisku zmiany kierunku sortowania.
+ *
+ * Przełącza kierunek sortowania i sortuje kontakty ponownie.
+ *
+ * @param user_data Wskaźnik na przycisk sortowania.
+ */
 static void sort_direction_button_click(void* user_data) {
-    // Toggle the sort direction
+    // Przełącz kierunek sortowania
     current_sort_direction = (current_sort_direction == SORT_ASCENDING) ? 
                             SORT_DESCENDING : SORT_ASCENDING;
     
-    // Re-sort contacts with the new direction
+    // Posortuj kontakty według nowego kierunku
     contact_head = sortContacts(contact_head, current_sort_field, current_sort_direction);
     
-    // Update the button icon (will be handled in main loop's redraw)
+    // Zaktualizuj ikonę przycisku (odświeżenie w głównej pętli)
     Button* sort_button = (Button*)user_data;
     if (sort_button) {
         sort_button->icon = icon_constants_get(
@@ -172,95 +199,112 @@ static void sort_direction_button_click(void* user_data) {
         );
     }
     
-    printf("Sort direction changed to: %s\n", 
-           current_sort_direction == SORT_ASCENDING ? "Ascending" : "Descending");
+    printf("Zmieniono kierunek sortowania na: %s\n", 
+           current_sort_direction == SORT_ASCENDING ? "Rosnąco" : "Malejąco");
 }
 
+/**
+ * @brief Tworzy główne okno widoku kontaktów i inicjalizuje zasoby.
+ *
+ * Wczytuje kontakty z pliku, sortuje je, tworzy okno i uruchamia główną pętlę widoku.
+ * Po zakończeniu zapisuje kontakty i zwalnia zasoby.
+ *
+ * @param width Szerokość okna.
+ * @param height Wysokość okna.
+ * @param title Tytuł okna.
+ */
 void main_view_create(int width, int height, const char* title) {
-    // Initialize fonts and icons
+    // Inicjalizacja czcionek i ikon
     font_constants_init(18);
     icon_constants_init();
     
-    // Load contacts from file
-    printf("Loading contacts from file...\n");
+    // Wczytaj kontakty z pliku
+    printf("Wczytywanie kontaktów z pliku...\n");
     readFile(&contact_head);
     
-    // If contacts were loaded, sort them according to default sort settings
+    // Jeśli kontakty zostały wczytane, posortuj je według domyślnych ustawień
     if (contact_head) {
-        // Sort contacts according to default sort settings
+        // Sortuj kontakty według domyślnych ustawień
         contact_head = sortContacts(contact_head, current_sort_field, current_sort_direction);
-        printf("Contacts loaded and sorted.\n");
+        printf("Kontakty wczytane i posortowane.\n");
     } else {
-        printf("No contacts loaded or file not found. Starting with empty contact list.\n");
+        printf("Nie wczytano kontaktów lub plik nie istnieje. Rozpoczynanie z pustą listą.\n");
     }
 
     Window* window = window_create(width, height, title);
     if (!window) return;
     
-    // Register contact form submit callback
+    // Zarejestruj callback do obsługi formularza kontaktu
     contact_form_set_submit_callback(handle_contact_submit, window);
     
     main_view_loop(window);
     window_destroy(window);
     
-    // Save contacts to both binary and text files for backup
-    printf("Saving contacts to files...\n");
+    // Zapisz kontakty do plików binarnych i tekstowych (backup)
+    printf("Zapisywanie kontaktów do plików...\n");
     saveFileBin(contact_head, contacts_filename_bin);
     saveFileTxt(contact_head, contacts_filename_txt);
-    printf("Contacts saved successfully.\n");
+    printf("Kontakty zapisane pomyślnie.\n");
 
-    // Cleanup
+    // Zwolnij zasoby
     font_constants_cleanup();
     icon_constants_cleanup();
 }
 
+/**
+ * @brief Główna pętla widoku kontaktów.
+ *
+ * Obsługuje zdarzenia użytkownika, rysuje interfejs, zarządza filtrowaniem, sortowaniem i przewijaniem listy kontaktów.
+ *
+ * @param window Wskaźnik na główne okno aplikacji.
+ */
 void main_view_loop(Window* window) {
     bool running = true;
     int scroll_row = 0;
     int max_visible_rows = 0;
     bool need_redraw = true;
     
-    // Add a flag to track filtered contacts
+    // Flaga śledząca czy lista jest filtrowana
     bool is_filtering = false;
     Contact* filtered_contacts = NULL;
 
-    // Fix: Add a tracking variable for the dropdown's previous state
+    // Zmienna śledząca poprzedni stan rozwinięcia listy rozwijanej
     bool previous_dropdown_open = false;
 
-    // Increased margins and spacing for better layout
-    const int margin = 30; // Increased from 20 for more space
+    // Zwiększone marginesy i odstępy dla lepszego układu
+    const int margin = 30; // Zwiększono z 20 dla większej przestrzeni
     
-    // Label position - at the top with increased margin
+    // Pozycja etykiety - na górze z większym marginesem
     int header_x = margin;
-    int header_y = margin * 2; // Increased vertical spacing
+    int header_y = margin * 2; // Większy odstęp pionowy
     
-    // Add search input position - to the right of the header
+    // Pozycja pola wyszukiwania - po prawej od nagłówka
     int search_input_x = header_x + 200;
     int search_input_y = header_y;
     int search_input_width = 350;
     int search_input_height = 40;
     
-    // Dropdown position - further down below the header label with more spacing
+    // Pozycja listy rozwijanej - poniżej nagłówka z większym odstępem
     int dropdown_x = header_x;
-    int dropdown_y = header_y + 60; // Increased from 40 for more vertical space
+    int dropdown_y = header_y + 60; // Większy odstęp pionowy
     
-    // Increased space for dropdown expansion - allow room for 5 items
-    const int dropdown_expanded_height = 40 * 6; // 40px height per item plus header, 5 items total
+    // Więcej miejsca na rozwinięcie listy - miejsce na 5 pozycji
+    const int dropdown_expanded_height = 40 * 6; // 40px na pozycję + nagłówek, razem 5 pozycji
     
-    // Table display parameters - moved further down with space for dropdown expansion
+    // Parametry tabeli - przesunięta niżej, by zrobić miejsce na rozwiniętą listę
     int x = margin;
-    int base_table_y = dropdown_y + 80; // Base position when dropdown is closed
-    int y = base_table_y; // Current table position, will be adjusted based on dropdown state
-    int row_height = 40;  // Slightly increased for better readability
+    int base_table_y = dropdown_y + 80; // Pozycja bazowa gdy lista zamknięta
+    int y = base_table_y; // Aktualna pozycja tabeli, zmieniana w zależności od stanu listy
+    int row_height = 40;  // Większa czytelność
     
-    // Adjusted column widths for better proportions
+    // Szerokości kolumn dla lepszych proporcji
     int col_widths[] = { 50, 120, 120, 130, 160, 100, 100 };
     
-    // Updated headers
+    // Nagłówki tabeli
     const char* headers[] = { "ID", "Imię", "Nazwisko", "Telefon", "Adres", "Miasto", "Kraj" };
     int header_count = 7;
     
-    // Create search text input
+    // Utwórz pole tekstowe do wyszukiwania
     TextInput* search_input = text_input_create(
         search_input_x, search_input_y,
         search_input_width, search_input_height,
@@ -268,45 +312,45 @@ void main_view_loop(Window* window) {
         FONT_TYPE_DISPLAY
     );
     
-    // Create the "Add Contact" button - positioned in top right corner with better margin
+    // Utwórz przycisk "Dodaj Kontakt" - w prawym górnym rogu z marginesem
     Button* add_button = button_create_with_icon(
-        window->width - 180 - margin, header_y,  // Consistent right margin
-        160, 40,                                // Slightly larger button
-        COLOR_BUTTON_GREEN,                     // Green background color
-        COLOR_BUTTON_TEXT,                      // Button text color
-        "Dodaj Kontakt", FONT_TYPE_BOLD,        // Label and font
-        icon_constants_get(ICON_ADD)            // Using the icon constant
+        window->width - 180 - margin, header_y,  // Stały margines z prawej
+        160, 40,                                // Większy przycisk
+        COLOR_BUTTON_GREEN,                     // Zielone tło
+        COLOR_BUTTON_TEXT,                      // Kolor tekstu
+        "Dodaj Kontakt", FONT_TYPE_BOLD,        // Etykieta i czcionka
+        icon_constants_get(ICON_ADD)            // Ikona
     );
     
-    // Set button click handler
+    // Ustaw obsługę kliknięcia przycisku
     button_set_click_handler(add_button, add_contact_button_click, window);
 
-    // Create buttons container for table
+    // Utwórz kontener na przyciski w wierszach tabeli
     TableRowButtons* row_buttons = table_row_buttons_create();
     
-    // Create a dropdown list with improved width - increased height
+    // Utwórz listę rozwijaną z większą szerokością i wysokością
     DropdownList* filter_dropdown = dropdown_list_create(
-        dropdown_x, dropdown_y,      // Positioned below header label with more space
-        350, 40,                     // Increased width and height
+        dropdown_x, dropdown_y,      // Pozycja pod nagłówkiem
+        350, 40,                     // Większa szerokość i wysokość
         "Sortuj według:", "Wybierz pole",
-        FONT_TYPE_DISPLAY           // Font type
+        FONT_TYPE_DISPLAY           // Typ czcionki
     );
     
-    // Create sort direction toggle button next to the dropdown
+    // Utwórz przycisk zmiany kierunku sortowania obok listy rozwijanej
     Button* sort_direction_button = button_create_with_icon(
-        dropdown_x + 360, dropdown_y,   // Position right after dropdown
-        40, 40,                         // Square button of same height as dropdown
-        COLOR_LIGHT_GRAY,               // Light gray background
-        COLOR_TEXT,                     // Text color
-        NULL,                           // No label
-        FONT_TYPE_DISPLAY,              // Font type
-        icon_constants_get(ICON_ARROW_UP) // Start with arrow up for ascending
+        dropdown_x + 360, dropdown_y,   // Pozycja obok listy
+        40, 40,                         // Kwadratowy przycisk
+        COLOR_LIGHT_GRAY,               // Jasnoszare tło
+        COLOR_TEXT,                     // Kolor tekstu
+        NULL,                           // Bez etykiety
+        FONT_TYPE_DISPLAY,              // Typ czcionki
+        icon_constants_get(ICON_ARROW_UP) // Strzałka w górę (rosnąco)
     );
     
-    // Set click handler for sort direction button
+    // Ustaw obsługę kliknięcia przycisku kierunku sortowania
     button_set_click_handler(sort_direction_button, sort_direction_button_click, sort_direction_button);
     
-    // Add dropdown items
+    // Dodaj pozycje do listy rozwijanej
     dropdown_list_add_item(filter_dropdown, "ID");
     dropdown_list_add_item(filter_dropdown, "Imię");
     dropdown_list_add_item(filter_dropdown, "Nazwisko");
@@ -315,42 +359,42 @@ void main_view_loop(Window* window) {
     dropdown_list_add_item(filter_dropdown, "Miasto");
     dropdown_list_add_item(filter_dropdown, "Kraj");
     
-    // Set the callback for item selection
+    // Ustaw callback po wyborze pozycji
     dropdown_list_set_item_selected_callback(filter_dropdown, dropdown_item_selected, window);
     
-    // Select the "ID" item by default
+    // Domyślnie wybierz "ID"
     dropdown_list_select_item(filter_dropdown, 0);
 
-    // Force initial redraw
+    // Wymuś początkowe odświeżenie
     need_redraw = true;
 
     while (running) {
-        // Check if dropdown state changed and adjust table position accordingly
+        // Sprawdź czy stan listy rozwijanej się zmienił i dostosuj pozycję tabeli
         if (filter_dropdown->is_open) {
-            // Move table down to make room for dropdown expansion
+            // Przesuń tabelę w dół, by zrobić miejsce na rozwiniętą listę
             y = base_table_y + dropdown_expanded_height;
             previous_dropdown_open = true;
         } else if (previous_dropdown_open) {
-            // Only reset position when dropdown was just closed
+            // Resetuj pozycję tylko gdy lista właśnie się zamknęła
             y = base_table_y;
             previous_dropdown_open = false;
-            // Force redraw when dropdown closes
+            // Wymuś odświeżenie po zamknięciu listy
             need_redraw = true;
         }
         
-        // Recalculate max_visible_rows in case window is resized
+        // Przelicz max_visible_rows w razie zmiany rozmiaru okna
         int window_height = window->height;
         
-        // Fix: Calculate max_visible_rows correctly
-        // Account for the header row, top spacing, and bottom margin
+        // Poprawka: oblicz max_visible_rows poprawnie
+        // Uwzględnij nagłówek tabeli, odstęp od góry i margines dolny
         int table_header_height = row_height;
         int table_start_y = y;
-        int bottom_margin = margin; // Consistent margin at bottom
+        int bottom_margin = margin; // Stały margines na dole
         
-        // Available height for rows = window height - table start position - header height - bottom margin
+        // Dostępna wysokość na wiersze = wysokość okna - pozycja startowa tabeli - nagłówek - margines dolny
         int available_height = window_height - table_start_y - table_header_height - bottom_margin;
         
-        // Calculate how many complete rows fit in available height
+        // Oblicz ile pełnych wierszy mieści się w dostępnej wysokości
         max_visible_rows = available_height / row_height;
         if (max_visible_rows < 1) max_visible_rows = 1;
 
@@ -361,14 +405,14 @@ void main_view_loop(Window* window) {
             running = false;
         }
         
-        // Handle text input events
+        // Obsługa zdarzeń pola tekstowego
         if (text_input_handle_event(search_input, &ev)) {
-            // Update search filter when text changes
+            // Aktualizuj filtr wyszukiwania po zmianie tekstu
             update_search_filter(search_input);
             
-            // Apply filtering logic
+            // Zastosuj logikę filtrowania
             if (current_search_text[0] != '\0') {
-                // Free any previous filtered contacts list
+                // Zwolnij poprzednią listę filtrowanych kontaktów
                 if (filtered_contacts) {
                     Contact* temp;
                     Contact* current = filtered_contacts;
@@ -380,20 +424,20 @@ void main_view_loop(Window* window) {
                     filtered_contacts = NULL;
                 }
                 
-                // Create a new filtered list based on search text
+                // Utwórz nową listę filtrowaną na podstawie tekstu wyszukiwania
                 Contact* result = NULL;
                 Contact* tail = NULL;
                 
                 for (Contact* c = contact_head; c != NULL; c = c->next) {
                     if (contact_matches_search(c, current_search_text)) {
-                        // Create a new contact node
+                        // Utwórz nowy węzeł kontaktu
                         Contact* new_node = (Contact*)malloc(sizeof(Contact));
                         if (new_node) {
-                            // Copy contact data
+                            // Skopiuj dane kontaktu
                             *new_node = *c;
                             new_node->next = NULL;
                             
-                            // Add to filtered list
+                            // Dodaj do listy filtrowanej
                             if (result == NULL) {
                                 result = new_node;
                                 tail = new_node;
@@ -408,10 +452,10 @@ void main_view_loop(Window* window) {
                 filtered_contacts = result;
                 is_filtering = true;
             } else {
-                // If search text is empty, clear filtering
+                // Jeśli pole wyszukiwania jest puste, wyłącz filtrowanie
                 is_filtering = false;
                 
-                // Free any previous filtered contacts list
+                // Zwolnij poprzednią listę filtrowanych kontaktów
                 if (filtered_contacts) {
                     Contact* temp;
                     Contact* current = filtered_contacts;
@@ -424,22 +468,22 @@ void main_view_loop(Window* window) {
                 }
             }
             
-            // Reset scroll position when filter changes
+            // Resetuj pozycję przewijania po zmianie filtra
             scroll_row = 0;
             need_redraw = true;
         }
-        // Handle dropdown events
+        // Obsługa zdarzeń listy rozwijanej
         else if (dropdown_list_handle_event(filter_dropdown, &ev)) {
             need_redraw = true;
         }
-        // Handle button events - both add button, sort direction button and row buttons
+        // Obsługa zdarzeń przycisków - dodaj, zmiana kierunku sortowania, przyciski w wierszach
         else if (button_handle_event(add_button, &ev) ||
                  button_handle_event(sort_direction_button, &ev) ||
                  table_row_buttons_handle_event(row_buttons, &ev)) {
             need_redraw = true;
         }
         
-        // Improved keyboard navigation
+        // Ulepszona nawigacja klawiaturą
         if (ev.type == ALLEGRO_EVENT_KEY_DOWN) {
             if (ev.keyboard.keycode == ALLEGRO_KEY_DOWN) {
                 ++scroll_row;
@@ -460,7 +504,7 @@ void main_view_loop(Window* window) {
                 scroll_row = 0;
                 need_redraw = true;
             } else if (ev.keyboard.keycode == ALLEGRO_KEY_END) {
-                // Get total number of rows
+                // Pobierz liczbę wszystkich wierszy
                 int total_rows = 0;
                 Contact* display_contacts = is_filtering ? filtered_contacts : contact_head;
                 for (Contact* c = display_contacts; c; c = c->next) ++total_rows;
@@ -470,15 +514,15 @@ void main_view_loop(Window* window) {
             }
         }
         
-        // Improved mouse wheel for smoother scrolling
+        // Ulepszone przewijanie kółkiem myszy
         if (ev.type == ALLEGRO_EVENT_MOUSE_AXES) {
-            // Check if mouse wheel was moved
+            // Sprawdź czy kółko myszy zostało przesunięte
             if (ev.mouse.dz != 0) {
-                // Scroll more lines at once for better feel
-                int scroll_amount = 2; // Reduced from 3 for smoother scrolling
-                if (ev.mouse.dz < 0) { // scroll down (wheel away from user)
+                // Przewijaj o kilka wierszy dla lepszego efektu
+                int scroll_amount = 2; // Zmniejszono z 3 dla płynniejszego przewijania
+                if (ev.mouse.dz < 0) { // przewijanie w dół (od użytkownika)
                     scroll_row += scroll_amount;
-                } else if (ev.mouse.dz > 0 && scroll_row > 0) { // scroll up (wheel toward user)
+                } else if (ev.mouse.dz > 0 && scroll_row > 0) { // przewijanie w górę (do użytkownika)
                     scroll_row -= scroll_amount;
                     if (scroll_row < 0) scroll_row = 0;
                 }
@@ -487,33 +531,33 @@ void main_view_loop(Window* window) {
         }
 
         if (ev.type == ALLEGRO_EVENT_DISPLAY_LOST) {
-            // Handle display lost
+            // Obsługa utraty wyświetlacza
             need_redraw = true;
         } else if (ev.type == ALLEGRO_EVENT_DISPLAY_FOUND) {
-            // Handle display found - force redraw
+            // Obsługa odzyskania wyświetlacza - wymuś odświeżenie
             need_redraw = true;
         } else if (ev.type == ALLEGRO_EVENT_DISPLAY_RESIZE) {
-            // Handle window resize
+            // Obsługa zmiany rozmiaru okna
             al_acknowledge_resize(window->display);
             need_redraw = true;
         }
 
-        // Determine which contacts to display
+        // Wybierz listę kontaktów do wyświetlenia
         Contact* display_contacts = is_filtering ? filtered_contacts : contact_head;
         
-        // Get total number of rows for the current display list
+        // Pobierz liczbę wszystkich wierszy w bieżącej liście
         int total_rows = 0;
         for (Contact* c = display_contacts; c; c = c->next) ++total_rows;
 
-        // Clamp scroll_row
+        // Ogranicz scroll_row do dozwolonego zakresu
         if (scroll_row < 0) scroll_row = 0;
         int max_scroll_row = total_rows - max_visible_rows;
         if (max_scroll_row < 0) max_scroll_row = 0;
         if (scroll_row > max_scroll_row) scroll_row = max_scroll_row;
 
-        // Only redraw when needed
+        // Rysuj tylko gdy potrzeba
         if (need_redraw) {
-            // Set the target to the backbuffer before drawing
+            // Ustaw bufor docelowy przed rysowaniem
             al_set_target_backbuffer(window->display);
             
             al_clear_to_color(COLOR_BACKGROUND);
@@ -521,55 +565,55 @@ void main_view_loop(Window* window) {
             FontType fontType = FONT_TYPE_DISPLAY;
             FontType headerFont = FONT_TYPE_BOLD;
 
-            // Draw main header with correct capitalization
+            // Rysuj główny nagłówek z poprawną wielkością liter
             draw_label(header_x, header_y, "Lista Kontaktów:", COLOR_TEXT, headerFont);
             
-            // Draw the search input
+            // Rysuj pole wyszukiwania
             text_input_draw(search_input);
             
-            // Draw the add contact button
+            // Rysuj przycisk dodawania kontaktu
             button_draw(add_button);
             
-            // Draw the sort direction button
+            // Rysuj przycisk zmiany kierunku sortowania
             button_draw(sort_direction_button);
             
-            // Draw an improved divider line between controls and table
+            // Rysuj linię oddzielającą kontrolki od tabeli
             al_draw_line(margin, y - 20, window->width - margin, y - 20, COLOR_GRAY, 1.5f);
 
-            // Calculate table width for better proportions
+            // Oblicz szerokość tabeli dla lepszych proporcji
             int table_width = 0;
             for (int i = 0; i < header_count; i++) {
                 table_width += col_widths[i];
             }
-            table_width += 80; // Width for action buttons column
+            table_width += 80; // Szerokość kolumny z przyciskami akcji
 
-            // Draw table with scrolling using the appropriate contact list
+            // Rysuj tabelę z przewijaniem, używając odpowiedniej listy kontaktów
             table_display_draw(
                 x, y,
                 row_height,
                 col_widths, header_count,
                 headers,
-                display_contacts,   // Use filtered contacts if filtering
+                display_contacts,   // Użyj filtrowanych kontaktów jeśli filtr aktywny
                 fontType,
-                COLOR_TABLE_HEADER,   // Header color
-                COLOR_TABLE_CELL,     // Cell color
-                COLOR_GRID_LINE,      // Grid color
+                COLOR_TABLE_HEADER,   // Kolor nagłówka
+                COLOR_TABLE_CELL,     // Kolor komórek
+                COLOR_GRID_LINE,      // Kolor siatki
                 scroll_row,
                 max_visible_rows,
-                edit_contact_button_click,    // Edit button callback
-                delete_contact_button_click,  // Delete button callback
-                window,                       // User data (window pointer)
-                row_buttons                   // Pass the row buttons container
+                edit_contact_button_click,    // Callback edycji
+                delete_contact_button_click,  // Callback usuwania
+                window,                       // Dane użytkownika (wskaźnik na okno)
+                row_buttons                   // Kontener przycisków w wierszach
             );
 
-            // Draw scroll indicators if there are more rows than can be displayed
+            // Rysuj wskaźniki przewijania jeśli jest więcej wierszy niż można wyświetlić
             if (total_rows > max_visible_rows) {
-                int scroll_indicator_width = 10; // Increased from 8
+                int scroll_indicator_width = 10; // Zwiększono z 8
                 int scroll_track_height = row_height * max_visible_rows;
-                int scroll_x = x + table_width + 15; // Increased spacing from table
-                int scroll_y = y + row_height; // Start below header
+                int scroll_x = x + table_width + 15; // Większy odstęp od tabeli
+                int scroll_y = y + row_height; // Początek pod nagłówkiem
                 int scrollbar_height = (max_visible_rows * scroll_track_height) / total_rows;
-                if (scrollbar_height < 20) scrollbar_height = 20; // Minimum size
+                if (scrollbar_height < 20) scrollbar_height = 20; // Minimalny rozmiar
                 
                 float scroll_position = 0;
                 if (total_rows - max_visible_rows > 0) {
@@ -577,14 +621,14 @@ void main_view_loop(Window* window) {
                 }
                 int scroll_offset = (int)((scroll_track_height - scrollbar_height) * scroll_position);
                 
-                // Draw scroll track
+                // Rysuj tło wskaźnika przewijania
                 al_draw_filled_rectangle(
                     scroll_x, scroll_y,
                     scroll_x + scroll_indicator_width, scroll_y + scroll_track_height,
                     COLOR_LIGHT_GRAY
                 );
                 
-                // Draw scrollbar
+                // Rysuj wskaźnik przewijania
                 al_draw_filled_rectangle(
                     scroll_x, scroll_y + scroll_offset,
                     scroll_x + scroll_indicator_width, scroll_y + scroll_offset + scrollbar_height,
@@ -592,7 +636,7 @@ void main_view_loop(Window* window) {
                 );
             }
             
-            // Draw the dropdown list LAST to ensure it's always on top
+            // Rysuj listę rozwijaną NA KOŃCU, by była zawsze na wierzchu
             dropdown_list_draw(filter_dropdown);
 
             al_flip_display();
@@ -600,14 +644,14 @@ void main_view_loop(Window* window) {
         }
     }
     
-    // Clean up resources
+    // Zwolnij zasoby
     button_destroy(add_button);
-    button_destroy(sort_direction_button); // Destroy the sort direction button
+    button_destroy(sort_direction_button); // Zniszcz przycisk zmiany kierunku sortowania
     table_row_buttons_destroy(row_buttons);
     dropdown_list_destroy(filter_dropdown);
-    text_input_destroy(search_input); // Clean up text input
+    text_input_destroy(search_input); // Zwolnij pole tekstowe
     
-    // Free any filtered contacts
+    // Zwolnij pamięć po filtrowanych kontaktach
     if (filtered_contacts) {
         Contact* temp;
         Contact* current = filtered_contacts;
@@ -619,49 +663,79 @@ void main_view_loop(Window* window) {
     }
 }
 
-// Contact action handlers remain unchanged
+/**
+ * @brief Callback obsługujący kliknięcie przycisku "Dodaj Kontakt".
+ *
+ * Otwiera formularz dodawania nowego kontaktu.
+ *
+ * @param user_data Wskaźnik na okno aplikacji.
+ */
 static void add_contact_button_click(void* user_data) {
     Window* window = (Window*)user_data;
     
-    printf("Add Contact button clicked!\n");
+    printf("Kliknięto przycisk Dodaj Kontakt!\n");
     
-    // Open the contact form with no contact to edit (new contact)
+    // Otwórz formularz kontaktu bez kontaktu do edycji (nowy kontakt)
     contact_form_view_create(window, NULL);
 }
 
+/**
+ * @brief Callback obsługujący kliknięcie przycisku edycji kontaktu.
+ *
+ * Otwiera formularz edycji wybranego kontaktu.
+ *
+ * @param contact Wskaźnik na kontakt do edycji.
+ * @param user_data Wskaźnik na okno aplikacji.
+ */
 static void edit_contact_button_click(Contact* contact, void* user_data) {
     Window* window = (Window*)user_data;
     
-    printf("Edit Contact button clicked for ID: %d\n", contact->id);
+    printf("Kliknięto przycisk Edytuj Kontakt dla ID: %d\n", contact->id);
     
-    // Open contact form with the contact to edit
+    // Otwórz formularz kontaktu z kontaktem do edycji
     contact_form_view_create(window, contact);
 }
 
+/**
+ * @brief Callback obsługujący kliknięcie przycisku usuwania kontaktu.
+ *
+ * Usuwa wybrany kontakt z listy.
+ *
+ * @param contact Wskaźnik na kontakt do usunięcia.
+ * @param user_data Wskaźnik na okno aplikacji.
+ */
 static void delete_contact_button_click(Contact* contact, void* user_data) {
     Window* window = (Window*)user_data;
     
-    printf("Delete Contact button clicked for ID: %d\n", contact->id);
+    printf("Kliknięto przycisk Usuń Kontakt dla ID: %d\n", contact->id);
     
-    // Delete the contact from the list
+    // Usuń kontakt z listy
     deleteContact(&contact_head, contact->id);
 }
 
+/**
+ * @brief Callback obsługujący zatwierdzenie formularza kontaktu.
+ *
+ * Dodaje nowy kontakt lub aktualizuje istniejący, a następnie sortuje listę kontaktów.
+ *
+ * @param contact Wskaźnik na kontakt z formularza.
+ * @param user_data Wskaźnik na okno aplikacji.
+ */
 static void handle_contact_submit(Contact* contact, void* user_data) {
     Window* window = (Window*)user_data;
     
     if (contact) {
-        printf("Contact form submitted: %s %s\n", contact->firstname, contact->lastname);
+        printf("Formularz kontaktu zatwierdzony: %s %s\n", contact->firstname, contact->lastname);
         
-        // Check if this is an existing contact being edited (has an ID > 0)
+        // Sprawdź czy to edycja istniejącego kontaktu (ID > 0)
         if (contact->id > 0) {
-            // This is an edit operation - update the existing contact with the new data
-            printf("Updating existing contact ID: %d\n", contact->id);
+            // Edycja - zaktualizuj istniejący kontakt nowymi danymi
+            printf("Aktualizacja istniejącego kontaktu ID: %d\n", contact->id);
             editContact(contact_head, contact->id, 
                 contact->firstname, contact->lastname, contact->phone, contact->address);
         } else {
-            // This is a new contact - generate a new ID and add to the list
-            int new_id = 0;  // Find the next available ID
+            // Nowy kontakt - wygeneruj nowe ID i dodaj do listy
+            int new_id = 0;  // Znajdź kolejne dostępne ID
             Contact* current = contact_head;
             while (current) {
                 if (current->id > new_id) {
@@ -669,17 +743,17 @@ static void handle_contact_submit(Contact* contact, void* user_data) {
                 }
                 current = current->next;
             }
-            new_id++; // Increment to get the next available ID
+            new_id++; // Zwiększ o 1, by uzyskać nowe ID
             
-            printf("Creating new contact with ID: %d\n", new_id);
+            printf("Tworzenie nowego kontaktu z ID: %d\n", new_id);
             
-            // Create a new contact and add it to the list
+            // Utwórz nowy kontakt i dodaj do listy
             Address addr = contact->address;
             contact_head = addContact(contact_head, new_id, 
                 contact->firstname, contact->lastname, contact->phone, addr);
         }
         
-        // Re-sort the contacts according to current sort field and direction
+        // Posortuj kontakty według aktualnych ustawień sortowania
         contact_head = sortContacts(contact_head, current_sort_field, current_sort_direction);
     }
 }
