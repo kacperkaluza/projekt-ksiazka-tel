@@ -1,9 +1,11 @@
 #define _CRT_SECURE_NO_WARNINGS
 
+
 #include "InputField.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+
 
 // Helper function to validate a character based on validation type
 static bool is_valid_char(char c, InputValidationType validation_type) {
@@ -19,9 +21,6 @@ static bool is_valid_char(char c, InputValidationType validation_type) {
         
         case INPUT_VALIDATE_PHONE:
             return isdigit(c) || c == '+' || c == '-' || c == '(' || c == ')' || c == ' ';
-        
-        case INPUT_VALIDATE_EMAIL:
-            return isalnum(c) || c == '@' || c == '.' || c == '_' || c == '-';
         
         case INPUT_VALIDATE_NONE:
         default:
@@ -45,19 +44,6 @@ static bool validate_text(const char* text, InputValidationType validation_type)
     
     // Additional format-specific validation
     switch (validation_type) {
-        case INPUT_VALIDATE_EMAIL:
-            // Basic email validation - check for @ and . after @
-            {
-                const char* at_pos = strchr(text, '@');
-                if (!at_pos) return false;
-                
-                const char* dot_pos = strchr(at_pos, '.');
-                if (!dot_pos || dot_pos <= at_pos + 1) return false;
-                
-                if (dot_pos == text + len - 1) return false; // Dot can't be the last char
-            }
-            break;
-            
         case INPUT_VALIDATE_PHONE:
             // Basic phone validation - check minimum digits
             {
@@ -169,6 +155,10 @@ void input_field_draw(InputField* field) {
                      field->x + field->width, field->y + field->height, 
                      border, border_thickness);
     
+    // Calculate padding and text position
+    float padding_x = 8;  // Horizontal padding inside the field
+    float padding_y = (field->height - al_get_font_line_height(font)) / 2;
+    
     // Determine text to display
     const char* display_text = field->text;
     char password_text[INPUT_MAX_LENGTH];
@@ -183,10 +173,6 @@ void input_field_draw(InputField* field) {
         display_text = password_text;
     }
     
-    // Calculate padding and text position
-    float padding_x = 8;  // Horizontal padding inside the field
-    float padding_y = (field->height - al_get_font_line_height(font)) / 2;
-    
     // Draw placeholder if text is empty
     if (field->text[0] == '\0' && field->placeholder[0] != '\0') {
         al_draw_text(font, al_map_rgb(180, 180, 180), field->x + padding_x, 
@@ -196,30 +182,33 @@ void input_field_draw(InputField* field) {
     else if (field->text[0] != '\0') {
         al_draw_text(font, field->text_color, field->x + padding_x, 
                    field->y + padding_y, 0, display_text);
+    }
+    
+    // Draw cursor if field has focus - regardless of whether there's text or not
+    if (field->has_focus) {
+        // Calculate cursor position
+        int text_width = 0;
         
-        // If field has focus, draw cursor
-        if (field->has_focus) {
-            // Calculate cursor position
-            int text_width = 0;
-            if (field->cursor_pos > 0) {
-                char temp[INPUT_MAX_LENGTH];
-                strncpy(temp, display_text, field->cursor_pos);
-                temp[field->cursor_pos] = '\0';
-                text_width = al_get_text_width(font, temp);
-            }
-            
-            // Draw cursor as a vertical line
-            float cursor_x = field->x + padding_x + text_width;
-            
-            // Make cursor more visible with animation based on current time
-            double current_time = al_get_time();
-            double blink_time = current_time - (int)current_time;  // Get fractional part (0.0-0.9999...)
-            
-            if (blink_time < 0.5) {  // Visible for half a second
-                al_draw_line(cursor_x, field->y + padding_y, 
-                           cursor_x, field->y + field->height - padding_y, 
-                           field->text_color, 2.0);  // Make cursor thicker
-            }
+        // If cursor position is > 0 and we have text, calculate width up to cursor
+        if (field->cursor_pos > 0 && field->text[0] != '\0') {
+            char temp[INPUT_MAX_LENGTH];
+            strncpy(temp, display_text, field->cursor_pos);
+            temp[field->cursor_pos] = '\0';
+            text_width = al_get_text_width(font, temp);
+        }
+        
+        // Draw cursor as a vertical line
+        float cursor_x = field->x + padding_x + text_width;
+        
+        // Make cursor more visible with animation based on current time
+        double current_time = al_get_time();
+        double blink_time = current_time - (int)current_time;  // Get fractional part (0.0-0.9999...)
+        
+        // Always draw the cursor when in the first half of the blink cycle
+        if (blink_time < 0.3) {  // Visible for half a second
+            al_draw_line(cursor_x, field->y + padding_y, 
+                       cursor_x, field->y + field->height - padding_y, 
+                       field->text_color, 2.0);  // Make cursor thicker
         }
     }
 }

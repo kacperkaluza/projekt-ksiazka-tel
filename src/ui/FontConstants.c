@@ -14,13 +14,25 @@ static const char* font_paths[FONT_TYPE_COUNT] = {
 };
 
 void font_constants_init(int font_size) {
+    // Enforce minimum font size for readability
+    if (font_size < 14) font_size = 14;
+    
     if (cached_font_size == font_size && font_cache[0]) return; // Already loaded
+    
     font_constants_cleanup();
     cached_font_size = font_size;
+    
+    // Load fonts with improved error handling
     for (int i = 0; i < FONT_TYPE_COUNT; ++i) {
         font_cache[i] = al_load_ttf_font(font_paths[i], font_size, 0);
         if (!font_cache[i]) {
-            fprintf(stderr, "Failed to load font: %s\n", font_paths[i]);
+            fprintf(stderr, "Failed to load font: %s (size: %d)\n", font_paths[i], font_size);
+            
+            // Fallback to default system font if available
+            font_cache[i] = al_create_builtin_font();
+            if (!font_cache[i]) {
+                fprintf(stderr, "Failed to load fallback font!\n");
+            }
         }
     }
 }
@@ -36,6 +48,9 @@ void font_constants_cleanup(void) {
 }
 
 ALLEGRO_FONT* font_constants_get(FontType type) {
-    if (type < 0 || type >= FONT_TYPE_COUNT) return NULL;
+    if (type < 0 || type >= FONT_TYPE_COUNT) {
+        // Return the default display font as a fallback
+        return font_cache[FONT_TYPE_DISPLAY];
+    }
     return font_cache[type];
 }

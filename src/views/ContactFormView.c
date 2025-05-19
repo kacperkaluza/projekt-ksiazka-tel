@@ -402,26 +402,26 @@ static void save_button_clicked(void* user_data) {
         }
 
         // Copy field data to contact
-        strncpy(new_contact.firstname, input_field_get_text(form->firstname_field), MAX_LEN - 1);
-        strncpy(new_contact.lastname, input_field_get_text(form->lastname_field), MAX_LEN - 1);
-        strncpy(new_contact.phone, input_field_get_text(form->phone_field), MAX_LEN - 1);
+        strncpy(new_contact.firstname, input_field_get_text(form->firstname_field), CONTACT_FIRSTNAME_MAX_LEN - 1);
+        strncpy(new_contact.lastname, input_field_get_text(form->lastname_field), CONTACT_LASTNAME_MAX_LEN - 1);
+        strncpy(new_contact.phone, input_field_get_text(form->phone_field), CONTACT_PHONE_MAX_LEN - 1);
 
         // Address fields
-        strncpy(new_contact.address.street, input_field_get_text(form->street_field), MAX_LEN - 1);
-        strncpy(new_contact.address.number, input_field_get_text(form->number_field), MAX_LEN - 1);
-        strncpy(new_contact.address.postal, input_field_get_text(form->postal_code_field), MAX_LEN - 1);
-        strncpy(new_contact.address.city, input_field_get_text(form->city_field), MAX_LEN - 1);
-        strncpy(new_contact.address.country, input_field_get_text(form->country_field), MAX_LEN - 1);
+        strncpy(new_contact.address.street, input_field_get_text(form->street_field), ADDRESS_STREET_MAX_LEN - 1);
+        strncpy(new_contact.address.number, input_field_get_text(form->number_field), ADDRESS_NUMBER_MAX_LEN - 1);
+        strncpy(new_contact.address.postal, input_field_get_text(form->postal_code_field), ADDRESS_POSTAL_MAX_LEN - 1);
+        strncpy(new_contact.address.city, input_field_get_text(form->city_field), ADDRESS_CITY_MAX_LEN - 1);
+        strncpy(new_contact.address.country, input_field_get_text(form->country_field), ADDRESS_COUNTRY_MAX_LEN - 1);
 
         // Ensure null termination
-        new_contact.firstname[MAX_LEN - 1] = '\0';
-        new_contact.lastname[MAX_LEN - 1] = '\0';
-        new_contact.phone[MAX_LEN - 1] = '\0';
-        new_contact.address.street[MAX_LEN - 1] = '\0';
-        new_contact.address.number[MAX_LEN - 1] = '\0';
-        new_contact.address.postal[MAX_LEN - 1] = '\0';
-        new_contact.address.city[MAX_LEN - 1] = '\0';
-        new_contact.address.country[MAX_LEN - 1] = '\0';
+        new_contact.firstname[CONTACT_FIRSTNAME_MAX_LEN - 1] = '\0';
+        new_contact.lastname[CONTACT_LASTNAME_MAX_LEN - 1] = '\0';
+        new_contact.phone[CONTACT_PHONE_MAX_LEN - 1] = '\0';
+        new_contact.address.street[ADDRESS_STREET_MAX_LEN - 1] = '\0';
+        new_contact.address.number[ADDRESS_NUMBER_MAX_LEN - 1] = '\0';
+        new_contact.address.postal[ADDRESS_POSTAL_MAX_LEN - 1] = '\0';
+        new_contact.address.city[ADDRESS_CITY_MAX_LEN - 1] = '\0';
+        new_contact.address.country[ADDRESS_COUNTRY_MAX_LEN - 1] = '\0';
 
         // Call submit callback if set
         if (s_submit_callback) {

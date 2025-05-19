@@ -110,7 +110,7 @@ int main() {
     contact_head = addContact(contact_head, 29, "Adam", "Onyx", "2828282828", address29);
     contact_head = addContact(contact_head, 30, "Bella", "Amber", "2929292929", address30);
 
-    main_view_create(1000, 600, "Allegro Window");
+    main_view_create(1200, 800, "Książka Telefoniczna");
 
     return 0;
 }

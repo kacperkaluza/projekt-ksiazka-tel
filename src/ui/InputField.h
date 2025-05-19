@@ -2,6 +2,7 @@
 
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_font.h>
+#include <allegro5/allegro_primitives.h>
 #include <stdbool.h>
 #include "FontConstants.h"
 #include "Colors.h"
@@ -16,7 +17,6 @@ typedef enum {
     INPUT_VALIDATE_NUMERIC,       // Numbers only
     INPUT_VALIDATE_ALPHANUMERIC,  // Letters and numbers
     INPUT_VALIDATE_PHONE,         // Phone number format
-    INPUT_VALIDATE_EMAIL          // Email format
 } InputValidationType;
 
 // Input field structure

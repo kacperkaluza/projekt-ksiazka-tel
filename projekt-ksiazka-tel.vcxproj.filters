@@ -55,6 +55,8 @@
     <ClCompile Include="src\ui\InputField.c">
       <Filter>Ui</Filter>
     </ClCompile>
+    <ClCompile Include="src\ui\DropdownList.c" />
+    <ClCompile Include="src\ui\TextInput.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -102,5 +104,7 @@
     <ClInclude Include="src\ui\InputField.h">
       <Filter>Ui</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\DropdownList.h" />
+    <ClInclude Include="src\ui\TextInput.h" />
   </ItemGroup>
 </Project>

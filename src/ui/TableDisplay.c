@@ -2,10 +2,13 @@
 
 #include "TableDisplay.h"
 #include "Label.h"
+#include "Colors.h"
+#include "IconConstants.h"
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h> // For malloc and free
 
 // Use _snprintf_s for MSVC, snprintf otherwise
 #ifdef _MSC_VER
@@ -18,6 +21,64 @@
 #define CELL_H_PADDING 8   // Reduced from 12
 #define CELL_V_PADDING 4   // Reduced from 8
 
+// Button click handler for table row buttons
+void row_button_click_handler(void* user_data) {
+    RowButtonData* data = (RowButtonData*)user_data;
+    if (data && data->callback) {
+        data->callback(data->contact, data->user_data);
+        free(data);
+    }
+}
+
+// Create table row buttons container
+TableRowButtons* table_row_buttons_create() {
+    TableRowButtons* buttons = (TableRowButtons*)malloc(sizeof(TableRowButtons));
+    if (buttons) {
+        buttons->button_count = 0;
+        for (int i = 0; i < MAX_TABLE_BUTTONS; i++) {
+            buttons->buttons[i] = NULL;
+        }
+    }
+    return buttons;
+}
+
+// Destroy table row buttons container
+void table_row_buttons_destroy(TableRowButtons* buttons) {
+    if (buttons) {
+        table_row_buttons_clear(buttons);
+        free(buttons);
+    }
+}
+
+// Clear all buttons from container
+void table_row_buttons_clear(TableRowButtons* buttons) {
+    if (buttons) {
+        for (int i = 0; i < buttons->button_count; i++) {
+            if (buttons->buttons[i]) {
+                button_destroy(buttons->buttons[i]);
+                buttons->buttons[i] = NULL;
+            }
+        }
+        buttons->button_count = 0;
+    }
+}
+
+// Handle events for all table row buttons
+bool table_row_buttons_handle_event(TableRowButtons* buttons, ALLEGRO_EVENT* ev) {
+    if (!buttons || !ev) return false;
+    
+    bool handled = false;
+    for (int i = 0; i < buttons->button_count; i++) {
+        if (buttons->buttons[i]) {
+            if (button_handle_event(buttons->buttons[i], ev)) {
+                handled = true;
+                break;
+            }
+        }
+    }
+    return handled;
+}
+
 void table_display_draw(
     int x, int y,
     int row_height,
@@ -29,7 +90,11 @@ void table_display_draw(
     ALLEGRO_COLOR cell_color,
     ALLEGRO_COLOR grid_color,
     int scroll_row,
-    int max_visible_rows
+    int max_visible_rows,
+    TableRowButtonCallback edit_callback,
+    TableRowButtonCallback delete_callback,
+    void* user_data,
+    TableRowButtons* row_buttons
 ) {
     int start_x = x;
     int start_y = y;
@@ -79,12 +144,36 @@ void table_display_draw(
         table_width += max_width;
     }
 
-    // Draw header
+    // Add additional columns for buttons
+    int buttons_width = 90; // Increased width for buttons column
+    table_width += buttons_width;
+
+    // Draw header with improved styling
     int col_x = x;
     for (int i = 0; i < header_count; ++i) {
-        draw_label(col_x + CELL_H_PADDING, y + CELL_V_PADDING, headers[i], header_color, fontType);
+        // Draw header background
+        al_draw_filled_rectangle(
+            col_x, y,
+            col_x + col_actual_widths[i], y + effective_row_height,
+            COLOR_HEADER_BACKGROUND
+        );
+        // Draw header text centered vertically
+        int text_y = y + (effective_row_height - font_line_height) / 2;
+        draw_label(col_x + CELL_H_PADDING, text_y, headers[i], header_color, fontType);
         col_x += col_actual_widths[i];
     }
+
+    // Add "Actions" header for the buttons column
+    al_draw_filled_rectangle(
+        col_x, y,
+        col_x + buttons_width, y + effective_row_height,
+        COLOR_HEADER_BACKGROUND
+    );
+    int text_y = y + (effective_row_height - font_line_height) / 2;
+    draw_label(col_x + CELL_H_PADDING, text_y, "Akcje", header_color, fontType);
+
+    // Clear the existing row buttons first
+    table_row_buttons_clear(row_buttons);
 
     // Draw rows (with scrolling)
     int row_y = y + effective_row_height; // Start first row below header
@@ -102,28 +191,104 @@ void table_display_draw(
     while (current && drawn < max_visible_rows) {
         col_x = x;
         char buf[256];
+
+        // Apply alternate row background colors for better readability
+        ALLEGRO_COLOR row_bg_color = (drawn % 2 == 0) ? COLOR_ROW_EVEN : COLOR_ROW_ODD;
+        
+        // Draw row background
+        al_draw_filled_rectangle(
+            start_x, row_y,
+            start_x + table_width, row_y + effective_row_height,
+            row_bg_color
+        );
+
+        // Center text vertically in row for better alignment
+        int cell_text_y = row_y + (effective_row_height - font_line_height) / 2;
+
         // ID
         SNPRINTF(buf, sizeof(buf), "%d", current->id);
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, buf, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, buf, cell_color, fontType);
         col_x += col_actual_widths[0];
         // First Name
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, current->firstname, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, current->firstname, cell_color, fontType);
         col_x += col_actual_widths[1];
         // Last Name
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, current->lastname, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, current->lastname, cell_color, fontType);
         col_x += col_actual_widths[2];
         // Phone
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, current->phone, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, current->phone, cell_color, fontType);
         col_x += col_actual_widths[3];
         // Address (street + number)
         SNPRINTF(buf, sizeof(buf), "%s %s", current->address.street, current->address.number);
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, buf, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, buf, cell_color, fontType);
         col_x += col_actual_widths[4];
         // City
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, current->address.city, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, current->address.city, cell_color, fontType);
         col_x += col_actual_widths[5];
         // Country
-        draw_label(col_x + CELL_H_PADDING, row_y + CELL_V_PADDING, current->address.country, cell_color, fontType);
+        draw_label(col_x + CELL_H_PADDING, cell_text_y, current->address.country, cell_color, fontType);
+
+        // Add Edit and Delete buttons with improved layout
+        col_x += col_actual_widths[6]; // Move past the last data column
+        
+        // Create buttons for this row and add to the container
+        Button* edit_button = button_create_with_icon(
+            col_x + 10, row_y + (effective_row_height - 28) / 2, // Center buttons vertically
+            32, 28, // Slightly larger buttons for better touch targets
+            COLOR_BUTTON_GREEN, COLOR_BUTTON_TEXT,
+            NULL, fontType,
+            icon_constants_get(ICON_EDIT)
+        );
+        
+        Button* delete_button = button_create_with_icon(
+            col_x + buttons_width - 42, row_y + (effective_row_height - 28) / 2, // Better positioning
+            32, 28,
+            COLOR_BUTTON_RED, COLOR_BUTTON_TEXT,
+            NULL, fontType,
+            icon_constants_get(ICON_DELETE)
+        );
+        
+        // Draw the buttons
+        button_draw(edit_button);
+        button_draw(delete_button);
+        
+        // Store buttons in the container if there's room
+        if (row_buttons && row_buttons->button_count < MAX_TABLE_BUTTONS - 2) {
+            // Add edit button
+            row_buttons->buttons[row_buttons->button_count++] = edit_button;
+            
+            // Add delete button
+            row_buttons->buttons[row_buttons->button_count++] = delete_button;
+            
+            // Store contact information for button callbacks
+            Contact* row_contact = current;
+            
+            // Setup button click handlers
+            if (edit_callback) {
+                RowButtonData* edit_data = (RowButtonData*)malloc(sizeof(RowButtonData));
+                if (edit_data) {
+                    edit_data->contact = row_contact;
+                    edit_data->callback = edit_callback;
+                    edit_data->user_data = user_data;
+                    button_set_click_handler(edit_button, row_button_click_handler, edit_data);
+                }
+            }
+            
+            if (delete_callback) {
+                RowButtonData* delete_data = (RowButtonData*)malloc(sizeof(RowButtonData));
+                if (delete_data) {
+                    delete_data->contact = row_contact;
+                    delete_data->callback = delete_callback;
+                    delete_data->user_data = user_data;
+                    button_set_click_handler(delete_button, row_button_click_handler, delete_data);
+                }
+            }
+        }
+        else {
+            // No room in container, destroy buttons
+            button_destroy(edit_button);
+            button_destroy(delete_button);
+        }
 
         row_y += effective_row_height; // Move to next row
         current = current->next;
@@ -139,6 +304,11 @@ void table_display_draw(
         al_draw_line(cx, start_y, cx, end_y, grid_color, 1);
         if (i < header_count) col_x += col_actual_widths[i];
     }
+    
+    // Draw the final vertical line for the action buttons column
+    al_draw_line(col_x + buttons_width, start_y, col_x + buttons_width, end_y, grid_color, 1);
+    
+    // Draw horizontal grid lines
     for (int grid_y = start_y; grid_y <= end_y; grid_y += effective_row_height) {
         al_draw_line(start_x, grid_y, start_x + table_width, grid_y, grid_color, 1);
     }

@@ -101,15 +101,21 @@ void button_draw(Button* button) {
             break;
     }
     
-    // Draw button background
-    al_draw_filled_rectangle(button->x, button->y, 
-                            button->x + button->width, button->y + button->height, 
-                            bg_color);
+    // Define radius for rounded corners (adjust as needed)
+    float radius = 8.0f;
+
+    // Draw button background with rounded corners
+    al_draw_filled_rounded_rectangle(
+        button->x, button->y,
+        button->x + button->width, button->y + button->height,
+        radius, radius,
+        bg_color
+    );
     
-    // Draw button border
-    al_draw_rectangle(button->x, button->y, 
-                     button->x + button->width, button->y + button->height, 
-                     COLOR_BUTTON_BORDER, 1.0); // Use color constant
+    //// Draw button border
+    //al_draw_rectangle(button->x, button->y, 
+    //                 button->x + button->width, button->y + button->height, 
+    //                 COLOR_BUTTON_BORDER, 1.0); // Use color constant
     
     // Get font for text measurements
     ALLEGRO_FONT* font = font_constants_get(button->font_type);
