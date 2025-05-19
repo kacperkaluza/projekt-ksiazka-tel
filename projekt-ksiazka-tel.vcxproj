@@ -170,6 +170,7 @@
     <ClCompile Include="src\ui\TextInput.c" />
     <ClCompile Include="src\ui\Window.c" />
     <ClCompile Include="src\utils\contact\contact.c" />
+    <ClCompile Include="src\utils\file\filename.c" />
     <ClCompile Include="src\utils\utils.c" />
     <ClCompile Include="src\views\ContactFormView.c" />
     <ClCompile Include="src\views\MainView.c" />

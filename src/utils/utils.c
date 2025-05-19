@@ -72,39 +72,149 @@ void saveFileTxt(Contact* head, const char* filename) {
 }
 
 // odczytaj wszystkie kontakty z pliku i zapisz na liście
-void readFile(Contact** head, const char* filename) {
-    FILE* file = fopen(filename, "r");
-    if (file == NULL) {
-        printf("Nie można otworzyć pliku.\n");
+void readFile(Contact** head) {
+    // Try to open binary file first as it's more reliable for structured data
+    FILE* file = fopen(contacts_filename_bin, "rb");
+    if (file) {
+        // Clear any existing contacts to avoid duplicates
+        Contact* current = *head;
+        while (current != NULL) {
+            Contact* temp = current;
+            current = current->next;
+            free(temp);
+        }
+        *head = NULL;
+
+        Contact temp;         // buffer
+        Contact* tail = NULL; // last element
+
+        // Read binary data
+        while (fread(&temp, sizeof(Contact) - sizeof(Contact*), 1, file) == 1) {
+            Contact* new_contact = (Contact*)malloc(sizeof(Contact));
+            if (new_contact == NULL) {
+                printf("Failed to allocate memory for contact\n");
+                fclose(file);
+                return;
+            }
+
+            // Copy data from temp and set next to NULL
+            memcpy(new_contact, &temp, sizeof(Contact) - sizeof(Contact*));
+            new_contact->next = NULL;
+
+            if (tail != NULL) {
+                tail->next = new_contact;
+            }
+            else {
+                *head = new_contact;
+            }
+
+            tail = new_contact;
+        }
+        fclose(file);
+        printf("Successfully read contacts from binary file\n");
         return;
     }
 
-    Contact temp;         // bufor
-    Contact* tail = NULL; // ostatni element
+    // If binary file not found, try text file as fallback
+    file = fopen(contacts_filename_txt, "r");
+    if (file == NULL) {
+        printf("No contact files found. Starting with empty contact list.\n");
+        return;
+    }
 
-    while (fread(&temp, sizeof(Contact) - sizeof(Contact*), 1, file) == 1) {
+    // Clear any existing contacts to avoid duplicates
+    Contact* current = *head;
+    while (current != NULL) {
+        Contact* temp = current;
+        current = current->next;
+        free(temp);
+    }
+    *head = NULL;
+
+    Contact* tail = NULL;
+    char line[1024];
+
+    // Read text file format: id;firstname;lastname;phone;street;number;postal;city;country
+    while (fgets(line, sizeof(line), file)) {
+        // Remove newline character
+        line[strcspn(line, "\n")] = '\0';
+
         Contact* new_contact = (Contact*)malloc(sizeof(Contact));
-        if (new_contact == NULL) {
-            printf("Nie można przypisać pamięci");
-            fclose(file);
-            return;
+        if (!new_contact) {
+            printf("Failed to allocate memory for contact\n");
+            continue;
         }
 
-        // skopiuj dane z temp i ustaw next na NULL
-        memcpy(new_contact, &temp, sizeof(Contact) - sizeof(Contact*));
+        // Initialize next pointer
         new_contact->next = NULL;
 
-        if (tail != NULL) {
-            tail->next = new_contact;
-        } else {
-            *head = new_contact;
+        // Parse line using strtok
+        char* token = strtok(line, ";");
+        int field = 0;
+
+        while (token != NULL && field < 9) {
+            switch (field) {
+            case 0:
+                new_contact->id = atoi(token);
+                break;
+            case 1:
+                strncpy(new_contact->firstname, token, CONTACT_FIRSTNAME_MAX_LEN - 1);
+                new_contact->firstname[CONTACT_FIRSTNAME_MAX_LEN - 1] = '\0';
+                break;
+            case 2:
+                strncpy(new_contact->lastname, token, CONTACT_LASTNAME_MAX_LEN - 1);
+                new_contact->lastname[CONTACT_LASTNAME_MAX_LEN - 1] = '\0';
+                break;
+            case 3:
+                strncpy(new_contact->phone, token, CONTACT_PHONE_MAX_LEN - 1);
+                new_contact->phone[CONTACT_PHONE_MAX_LEN - 1] = '\0';
+                break;
+            case 4:
+                strncpy(new_contact->address.street, token, ADDRESS_STREET_MAX_LEN - 1);
+                new_contact->address.street[ADDRESS_STREET_MAX_LEN - 1] = '\0';
+                break;
+            case 5:
+                strncpy(new_contact->address.number, token, ADDRESS_NUMBER_MAX_LEN - 1);
+                new_contact->address.number[ADDRESS_NUMBER_MAX_LEN - 1] = '\0';
+                break;
+            case 6:
+                strncpy(new_contact->address.postal, token, ADDRESS_POSTAL_MAX_LEN - 1);
+                new_contact->address.postal[ADDRESS_POSTAL_MAX_LEN - 1] = '\0';
+                break;
+            case 7:
+                strncpy(new_contact->address.city, token, ADDRESS_CITY_MAX_LEN - 1);
+                new_contact->address.city[ADDRESS_CITY_MAX_LEN - 1] = '\0';
+                break;
+            case 8:
+                strncpy(new_contact->address.country, token, ADDRESS_COUNTRY_MAX_LEN - 1);
+                new_contact->address.country[ADDRESS_COUNTRY_MAX_LEN - 1] = '\0';
+                break;
+            }
+
+            token = strtok(NULL, ";");
+            field++;
         }
 
-        tail = new_contact;
+        // Add contact to the list if we read all fields
+        if (field == 9) {
+            if (tail != NULL) {
+                tail->next = new_contact;
+            }
+            else {
+                *head = new_contact;
+            }
+            tail = new_contact;
+        }
+        else {
+            printf("Warning: Skipped incomplete contact record\n");
+            free(new_contact);
+        }
     }
+
     fclose(file);
-    puts("Odczytano wszystkie kontakty z pliku binarnego");
+    printf("Successfully read contacts from text file\n");
 }
+
 
 // zbieranie danych od użytkownika
 void getContactDataFromUser(char* firstname, char* lastname, char* phone, Address* address) {

@@ -11,10 +11,12 @@
 #include "../ui/IconConstants.h"
 #include "../types/contactType.h"
 #include "../utils/contact/contact.h"
+#include "../utils/utils.h"
 #include <stdio.h>
 #include "../ui/FontConstants.h"
 #include "ContactFormView.h"
 #include "../ui/DropdownList.h"
+#include "../utils/file/filename.h"
 
 // Extern declaration to access contact_head from main.c
 extern Contact* contact_head;
@@ -179,6 +181,19 @@ void main_view_create(int width, int height, const char* title) {
     font_constants_init(18);
     icon_constants_init();
     
+    // Load contacts from file
+    printf("Loading contacts from file...\n");
+    readFile(&contact_head);
+    
+    // If contacts were loaded, sort them according to default sort settings
+    if (contact_head) {
+        // Sort contacts according to default sort settings
+        contact_head = sortContacts(contact_head, current_sort_field, current_sort_direction);
+        printf("Contacts loaded and sorted.\n");
+    } else {
+        printf("No contacts loaded or file not found. Starting with empty contact list.\n");
+    }
+
     Window* window = window_create(width, height, title);
     if (!window) return;
     
@@ -188,6 +203,12 @@ void main_view_create(int width, int height, const char* title) {
     main_view_loop(window);
     window_destroy(window);
     
+    // Save contacts to both binary and text files for backup
+    printf("Saving contacts to files...\n");
+    saveFileBin(contact_head, contacts_filename_bin);
+    saveFileTxt(contact_head, contacts_filename_txt);
+    printf("Contacts saved successfully.\n");
+
     // Cleanup
     font_constants_cleanup();
     icon_constants_cleanup();
