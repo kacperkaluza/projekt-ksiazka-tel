@@ -37,14 +37,14 @@ void create_placeholder_contacts() {
     // Add placeholder contacts to the list
     contact_head = addContact(contact_head, 1, "Jan", "Kowalski", "+48 123 456 789", address1);
     contact_head = addContact(contact_head, 2, "Anna", "Nowak", "+48 987 654 321", address2);
-    contact_head = addContact(contact_head, 3, "Piotr", "Wiśniewski", "+48 111 222 333", address3);
-    contact_head = addContact(contact_head, 4, "Maria", "Wójcik", "+48 444 555 666", address4);
+    contact_head = addContact(contact_head, 3, "Piotr", "Wisniewski", "+48 111 222 333", address3);
+    contact_head = addContact(contact_head, 4, "Maria", "Wojcik", "+48 444 555 666", address4);
     contact_head = addContact(contact_head, 5, "Andrzej", "Kowalczyk", "+48 777 888 999", address5);
     contact_head = addContact(contact_head, 6, "Katarzyna", "Lewandowska", "+48 555 444 333", address6);
-    contact_head = addContact(contact_head, 7, "Tomasz", "Zieliński", "+48 222 111 000", address7);
-    contact_head = addContact(contact_head, 8, "Małgorzata", "Szymańska", "+48 333 444 555", address8);
-    contact_head = addContact(contact_head, 9, "Michał", "Woźniak", "+48 666 777 888", address9);
-    contact_head = addContact(contact_head, 10, "Barbara", "Dąbrowska", "+48 999 888 777", address10);
+    contact_head = addContact(contact_head, 7, "Tomasz", "Zielinski", "+48 222 111 000", address7);
+    contact_head = addContact(contact_head, 8, "Małgorzata", "Szymanska", "+48 333 444 555", address8);
+    contact_head = addContact(contact_head, 9, "Michał", "Wozniak", "+48 666 777 888", address9);
+    contact_head = addContact(contact_head, 10, "Barbara", "Dabrowska", "+48 999 888 777", address10);
 
     printf("Created %d placeholder contacts\n", 10);
 }
