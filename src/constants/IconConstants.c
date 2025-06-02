@@ -1,28 +1,46 @@
+/**
+ * @file IconConstants.c
+ * @brief Implementacja systemu ikon dla interfejsu u¿ytkownika
+ * 
+ * Modu³ zapewnia zarz¹dzanie ikonami aplikacji, w³¹czaj¹c w to:
+ * - £adowanie ikon z plików
+ * - Tworzenie ikon zastêpczych w przypadku braku plików
+ * - Zarz¹dzanie pamiêci¹ ikon
+ */
+
 #include "IconConstants.h"
 #include <stdio.h>
 #include <allegro5/allegro_primitives.h>
 
-// Path to the icons directory
+/** @brief Œcie¿ka do katalogu z ikonami */
 #define ICONS_DIR "resources/icons/"
 
-// Icon file paths
+/** @brief Tablica œcie¿ek do plików ikon */
 static const char* icon_files[ICON_COUNT] = {
-    ICONS_DIR "icon_add.png",
-    ICONS_DIR "icon_edit.png",
-    ICONS_DIR "icon_delete.png",
-    ICONS_DIR "icon_favorite.png",
-    ICONS_DIR "icon_favorite_filled.png",
-    ICONS_DIR "icon_name.png",
-    ICONS_DIR "icon_address.png",
-    ICONS_DIR "icon_phone.png",
-    ICONS_DIR "icon_arrow_up.png",
-    ICONS_DIR "icon_arrow_down.png",
+    ICONS_DIR "icon_add.png",         ///< Ikona dodawania
+    ICONS_DIR "icon_edit.png",        ///< Ikona edycji
+    ICONS_DIR "icon_delete.png",      ///< Ikona usuwania
+    ICONS_DIR "icon_favorite.png",    ///< Ikona ulubione (pusta)
+    ICONS_DIR "icon_favorite_filled.png", ///< Ikona ulubione (pe³na)
+    ICONS_DIR "icon_name.png",        ///< Ikona nazwy
+    ICONS_DIR "icon_address.png",     ///< Ikona adresu
+    ICONS_DIR "icon_phone.png",       ///< Ikona telefonu
+    ICONS_DIR "icon_arrow_up.png",    ///< Ikona strza³ki w górê
+    ICONS_DIR "icon_arrow_down.png",  ///< Ikona strza³ki w dó³
 };
 
-// Icon cache
+/** @brief Tablica przechowuj¹ca za³adowane ikony */
 static ALLEGRO_BITMAP* icon_cache[ICON_COUNT] = { NULL };
 
-// Fallback icon creator for when files don't exist
+/**
+ * @brief Tworzy ikonê zastêpcz¹ gdy plik nie istnieje
+ * 
+ * Funkcja generuje prost¹ ikonê wektorow¹ odpowiadaj¹c¹ danemu typowi.
+ * U¿ywana gdy nie mo¿na za³adowaæ ikony z pliku.
+ * 
+ * @param type Typ ikony do wygenerowania
+ * @return ALLEGRO_BITMAP* Wygenerowana ikona lub NULL w przypadku b³êdu
+ */
 static ALLEGRO_BITMAP* create_fallback_icon(IconType type) {
     ALLEGRO_BITMAP* icon = al_create_bitmap(16, 16);
     if (!icon) return NULL;
@@ -113,6 +131,12 @@ static ALLEGRO_BITMAP* create_fallback_icon(IconType type) {
     return icon;
 }
 
+/**
+ * @brief Inicjalizuje system ikon
+ * 
+ * £aduje wszystkie ikony z plików. Jeœli plik nie istnieje,
+ * tworzy ikonê zastêpcz¹.
+ */
 void icon_constants_init(void) {
     // Try to load each icon from file, or create a fallback if it fails
     for (int i = 0; i < ICON_COUNT; ++i) {
@@ -125,6 +149,11 @@ void icon_constants_init(void) {
     }
 }
 
+/**
+ * @brief Zwalnia zasoby u¿ywane przez system ikon
+ * 
+ * Zwalnia pamiêæ zajmowan¹ przez wszystkie za³adowane ikony.
+ */
 void icon_constants_cleanup(void) {
     for (int i = 0; i < ICON_COUNT; ++i) {
         if (icon_cache[i]) {
@@ -134,6 +163,12 @@ void icon_constants_cleanup(void) {
     }
 }
 
+/**
+ * @brief Pobiera ikonê okreœlonego typu
+ * 
+ * @param type Typ ¿¹danej ikony
+ * @return ALLEGRO_BITMAP* WskaŸnik na ikonê lub NULL jeœli typ jest nieprawid³owy
+ */
 ALLEGRO_BITMAP* icon_constants_get(IconType type) {
     if (type < 0 || type >= ICON_COUNT) return NULL;
     return icon_cache[type];

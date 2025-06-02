@@ -1,3 +1,11 @@
+/**
+ * @file ContactSearch.c
+ * @brief Implementacja funkcji wyszukiwania kontaktów
+ * 
+ * Modu³ zawiera funkcje do wyszukiwania kontaktów wed³ug ró¿nych kryteriów,
+ * z obs³ug¹ wielkoœci liter i wyszukiwaniem czêœciowym.
+ */
+
 #include "ContactSearch.h"
 #include "ContactManager.h" 
 #include <stdlib.h>
@@ -6,6 +14,14 @@
 #include <ctype.h>
 #include <stdio.h>
 
+/**
+ * @brief Sprawdza czy ³añcuch zawiera podci¹g (ignoruj¹c wielkoœæ liter)
+ * 
+ * @param str Przeszukiwany ³añcuch
+ * @param substr Szukany podci¹g
+ * @return true jeœli znaleziono podci¹g
+ * @return false jeœli nie znaleziono lub któryœ z parametrów jest NULL
+ */
 static bool stringContains(const char* str, const char* substr) {
     if (!str || !substr) return false;
 
@@ -29,10 +45,28 @@ static bool stringContains(const char* str, const char* substr) {
     return result;
 }
 
-// Function to make a deep copy of a contact
-
-
-// Search contacts by field and query
+/**
+ * @brief Wyszukuje kontakty wed³ug wybranego pola i frazy
+ * 
+ * Funkcja tworzy now¹ listê kontaktów zawieraj¹c¹ kopie kontaktów
+ * pasuj¹cych do kryteriów wyszukiwania. Wyszukiwanie ignoruje
+ * wielkoœæ liter i obs³uguje czêœciowe dopasowania.
+ * 
+ * Dostêpne pola wyszukiwania:
+ * - SEARCH_ALL_FIELDS: przeszukuje wszystkie pola
+ * - SEARCH_BY_ID: tylko po ID
+ * - SEARCH_BY_FIRSTNAME: tylko po imieniu
+ * - SEARCH_BY_LASTNAME: tylko po nazwisku
+ * - SEARCH_BY_PHONE: tylko po numerze telefonu
+ * - SEARCH_BY_ADDRESS: po adresie (ulica + numer)
+ * - SEARCH_BY_CITY: tylko po mieœcie
+ * - SEARCH_BY_COUNTRY: tylko po kraju
+ * 
+ * @param head WskaŸnik na pocz¹tek listy kontaktów
+ * @param query Fraza do wyszukania
+ * @param field Pole, po którym ma byæ wykonane wyszukiwanie
+ * @return Contact* Nowa lista zawieraj¹ca znalezione kontakty lub NULL
+ */
 Contact* searchContactsByField(Contact* head, const char* query, SearchField field) {
     if (!head || !query || query[0] == '\0') {
         return cloneContactList(head); // Return copy of the whole list if query is empty

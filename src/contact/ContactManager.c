@@ -1,13 +1,30 @@
-﻿#include "ContactType.h"
+﻿/**
+ * @file ContactManager.c
+ * @brief Implementacja zarządzania kontaktami w książce telefonicznej
+ * 
+ * Moduł zawiera funkcje do zarządzania listą kontaktów, w tym operacje CRUD
+ * (Create, Read, Update, Delete) oraz funkcje pomocnicze do klonowania
+ * i zliczania kontaktów.
+ */
+
+#include "ContactType.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
 
-// -----Funkcje do zarządzania książką telefoniczną-----
-// dodaj nowy element do listy
-
+/**
+ * @brief Dodaje nowy kontakt na początek listy
+ * 
+ * @param head Wskaźnik na początek listy
+ * @param id Unikalny identyfikator kontaktu
+ * @param firstname Imię kontaktu
+ * @param lastname Nazwisko kontaktu
+ * @param phone Numer telefonu
+ * @param address Struktura zawierająca adres
+ * @return Contact* Nowy początek listy
+ */
 Contact* addContact(Contact* head, int id, char* firstname, char* lastname, char* phone, Address address) {
     Contact* newContact = (Contact*)malloc(sizeof(Contact));
 
@@ -46,7 +63,12 @@ Contact* addContact(Contact* head, int id, char* firstname, char* lastname, char
     return newContact;
 }
 
-// usuń element z listy o określonym id
+/**
+ * @brief Usuwa kontakt o określonym ID z listy
+ * 
+ * @param head Podwójny wskaźnik na początek listy
+ * @param id ID kontaktu do usunięcia
+ */
 void deleteContact(Contact** head, int id) {
     Contact* prev = NULL;
     Contact* current = *head;
@@ -69,7 +91,13 @@ void deleteContact(Contact** head, int id) {
     printf("Kontakt o ID %d nie zostal znaleziony.\n", id);
 }
 
-// znajdywanie kontaktu po id
+/**
+ * @brief Wyszukuje kontakt po jego ID
+ * 
+ * @param head Wskaźnik na początek listy
+ * @param id ID szukanego kontaktu
+ * @return Contact* Znaleziony kontakt lub NULL
+ */
 Contact* searchContact(Contact* head, int id) {
     Contact* current = head;
     while (current != NULL) {
@@ -81,7 +109,16 @@ Contact* searchContact(Contact* head, int id) {
     return NULL;
 }
 
-// edytuj element o określonym id
+/**
+ * @brief Aktualizuje dane kontaktu o określonym ID
+ * 
+ * @param head Wskaźnik na początek listy
+ * @param id ID kontaktu do edycji
+ * @param firstname Nowe imię
+ * @param lastname Nowe nazwisko
+ * @param phone Nowy numer telefonu
+ * @param address Nowy adres
+ */
 void editContact(Contact* head, int id, char* firstname, char* lastname, char* phone, Address address) {
     Contact* contact = searchContact(head, id);
     if (contact) {
@@ -104,7 +141,7 @@ void editContact(Contact* head, int id, char* firstname, char* lastname, char* p
         contact->address.postal[ADDRESS_POSTAL_MAX_LEN - 1] = '\0';
         
         strncpy_s(contact->address.city, ADDRESS_CITY_MAX_LEN, address.city, ADDRESS_CITY_MAX_LEN - 1);
-        contact->address.city[ADDRESS_CITY_MAX_LEN - 1] = '\0';
+        contact->address.city[ADDRESS_CITY_MAX_LEN - 1] = '\'\0';
         
         strncpy_s(contact->address.country, ADDRESS_COUNTRY_MAX_LEN, address.country, ADDRESS_COUNTRY_MAX_LEN - 1);
         contact->address.country[ADDRESS_COUNTRY_MAX_LEN - 1] = '\0';
@@ -114,10 +151,19 @@ void editContact(Contact* head, int id, char* firstname, char* lastname, char* p
     }
 }
 
-
-
-
-// pokaż wszystkie elementy na liście
+/**
+ * @brief Wyświetla wszystkie kontakty z listy
+ * 
+ * Wyświetla kontakty w formacie:
+ * id: {id}
+ * {imię} {nazwisko}
+ * {numer telefonu}
+ * ul. {ulica} {numer domu}
+ * {kod pocztowy} {miasto}
+ * {kraj}
+ * 
+ * @param head Wskaźnik na początek listy
+ */
 void showContacts(Contact* head) {
     if (!head) {
         printf("Brak kontaktow w ksiazce.\n");
@@ -149,7 +195,12 @@ void showContacts(Contact* head) {
     }
 }
 
-// Function to count contacts in the list
+/**
+ * @brief Zlicza ilość kontaktów na liście
+ * 
+ * @param head Wskaźnik na początek listy
+ * @return int Liczba kontaktów
+ */
 int countContacts(Contact* head) {
     int count = 0;
     Contact* current = head;
@@ -160,7 +211,11 @@ int countContacts(Contact* head) {
     return count;
 }
 
-// Function to free a contact list
+/**
+ * @brief Zwalnia pamięć zajmowaną przez listę kontaktów
+ * 
+ * @param head Wskaźnik na początek listy
+ */
 void freeContactList(Contact* head) {
     Contact* current = head;
     Contact* next;
@@ -172,6 +227,15 @@ void freeContactList(Contact* head) {
     }
 }
 
+/**
+ * @brief Tworzy kopię pojedynczego kontaktu
+ * 
+ * Funkcja wykonuje głęboką kopię wszystkich pól kontaktu,
+ * włącznie z adresem, ale bez kopiowania wskaźnika next.
+ * 
+ * @param contact Kontakt do skopiowania
+ * @return Contact* Nowy kontakt lub NULL w przypadku błędu
+ */
 Contact* cloneContact(Contact* contact) {
     if (!contact) return NULL;
     
@@ -203,7 +267,15 @@ Contact* cloneContact(Contact* contact) {
     return clone;
 }
 
-// Function to deep copy an entire contact list
+/**
+ * @brief Tworzy kopię całej listy kontaktów
+ * 
+ * Funkcja wykonuje głęboką kopię wszystkich kontaktów z listy,
+ * zachowując ich kolejność i powiązania.
+ * 
+ * @param head Wskaźnik na początek listy
+ * @return Contact* Nowa lista lub NULL w przypadku błędu
+ */
 Contact* cloneContactList(Contact* head) {
     if (!head) return NULL;
     

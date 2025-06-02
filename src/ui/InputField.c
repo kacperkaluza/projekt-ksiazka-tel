@@ -1,5 +1,17 @@
 #define _CRT_SECURE_NO_WARNINGS
 
+/**
+ * @file InputField.c
+ * @brief Implementacja pola wprowadzania tekstu z walidacj¹
+ * 
+ * Modu³ zapewnia funkcjonalnoœæ pola tekstowego z obs³ug¹:
+ * - Walidacji wprowadzanych danych
+ * - Kursora tekstowego
+ * - Zaznaczania tekstu
+ * - Pól wymaganych
+ * - Hase³ (maskowanie znaków)
+ * - Etykiet i tekstów podpowiedzi
+ */
 
 #include "InputField.h"
 #include <stdlib.h>
@@ -7,8 +19,13 @@
 #include <ctype.h>
 #include <time.h>
 
-// Helper function to validate a character based on validation type
-// Helper function to validate a character based on validation type
+/**
+ * @brief Sprawdza poprawnoœæ pojedynczego znaku wed³ug typu walidacji
+ * 
+ * @param c Znak do sprawdzenia
+ * @param validation_type Typ walidacji
+ * @return true jeœli znak jest dozwolony, false w przeciwnym razie
+ */
 static bool is_valid_char(char c, InputValidationType validation_type) {
     switch (validation_type) {
     case INPUT_VALIDATE_ALPHA:
@@ -32,7 +49,13 @@ static bool is_valid_char(char c, InputValidationType validation_type) {
     }
 }
 
-// Helper function to validate the entire text content
+/**
+ * @brief Sprawdza poprawnoœæ ca³ego tekstu wed³ug typu walidacji
+ * 
+ * @param text Tekst do sprawdzenia
+ * @param validation_type Typ walidacji
+ * @return true jeœli tekst jest poprawny, false w przeciwnym razie
+ */
 static bool validate_text(const char* text, InputValidationType validation_type) {
     // Check for required fields first
     if ((validation_type == INPUT_VALIDATE_REQUIRED ||
@@ -97,6 +120,21 @@ static bool validate_text(const char* text, InputValidationType validation_type)
     return true;
 }
 
+/**
+ * @brief Tworzy nowe pole wprowadzania tekstu
+ * 
+ * @param x Pozycja X pola
+ * @param y Pozycja Y pola
+ * @param width Szerokoœæ pola
+ * @param height Wysokoœæ pola
+ * @param label Etykieta pola (mo¿e byæ NULL)
+ * @param placeholder Tekst podpowiedzi (mo¿e byæ NULL)
+ * @param font_type Typ czcionki
+ * @param is_password Czy pole jest polem has³a
+ * @param validation_type Typ walidacji
+ * @param max_length Maksymalna d³ugoœæ tekstu
+ * @return InputField* WskaŸnik na utworzone pole lub NULL w przypadku b³êdu
+ */
 InputField* input_field_create(float x, float y, float width, float height, 
                              const char* label, const char* placeholder,
                              FontType font_type, bool is_password,
@@ -151,12 +189,22 @@ InputField* input_field_create(float x, float y, float width, float height,
     return field;
 }
 
+/**
+ * @brief Zwalnia zasoby pola wprowadzania
+ * 
+ * @param field Pole do zniszczenia
+ */
 void input_field_destroy(InputField* field) {
     if (field) {
         free(field);
     }
 }
 
+/**
+ * @brief Rysuje pole wprowadzania
+ * 
+ * @param field Pole do narysowania
+ */
 void input_field_draw(InputField* field) {
     if (!field) return;
     
@@ -248,6 +296,13 @@ void input_field_draw(InputField* field) {
     }
 }
 
+/**
+ * @brief Obs³uguje zdarzenia dla pola wprowadzania
+ * 
+ * @param field Pole wprowadzania
+ * @param ev Zdarzenie do obs³u¿enia
+ * @return true jeœli zdarzenie zosta³o obs³u¿one, false w przeciwnym razie
+ */
 bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
     if (!field || !ev) return false;
     
@@ -441,6 +496,12 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
     return false;
 }
 
+/**
+ * @brief Ustawia tekst w polu wprowadzania
+ * 
+ * @param field Pole wprowadzania
+ * @param text Tekst do ustawienia
+ */
 void input_field_set_text(InputField* field, const char* text) {
     if (!field || !text) return;
     
@@ -454,17 +515,34 @@ void input_field_set_text(InputField* field, const char* text) {
     field->selection_end = -1;
 }
 
+/**
+ * @brief Pobiera aktualny tekst z pola wprowadzania
+ * 
+ * @param field Pole wprowadzania
+ * @return const char* WskaŸnik na tekst lub NULL w przypadku b³êdu
+ */
 const char* input_field_get_text(InputField* field) {
     if (!field) return NULL;
     return field->text;
 }
 
+/**
+ * @brief Sprawdza czy zawartoœæ pola jest poprawna
+ * 
+ * @param field Pole wprowadzania
+ * @return true jeœli zawartoœæ jest poprawna, false w przeciwnym razie
+ */
 bool input_field_is_valid(InputField* field) {
     if (!field) return false;
     
     return validate_text(field->text, field->validation_type);
 }
 
+/**
+ * @brief Czyœci zawartoœæ pola
+ * 
+ * @param field Pole wprowadzania
+ */
 void input_field_clear(InputField* field) {
     if (!field) return;
     
@@ -474,6 +552,12 @@ void input_field_clear(InputField* field) {
     field->selection_end = -1;
 }
 
+/**
+ * @brief Ustawia fokus na polu
+ * 
+ * @param field Pole wprowadzania
+ * @param has_focus Czy pole ma mieæ fokus
+ */
 void input_field_set_focus(InputField* field, bool has_focus) {
     if (!field) return;
     field->has_focus = has_focus;

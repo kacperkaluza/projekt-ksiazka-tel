@@ -55,6 +55,7 @@ static inline int color_equal(ALLEGRO_COLOR a, ALLEGRO_COLOR b) {
     return (r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2);
 }
 
+
 /**
  * @brief Funkcja pomocnicza generująca ciemniejszą wersję koloru.
  *

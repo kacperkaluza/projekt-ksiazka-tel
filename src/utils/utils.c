@@ -1,4 +1,12 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+﻿/**
+ * @file utils.c
+ * @brief Plik zawierający funkcje pomocnicze do obsługi książki kontaktów
+ * 
+ * Ten plik zawiera implementację funkcji pomocniczych używanych w aplikacji książki kontaktów,
+ * w tym funkcje do odczytu danych, zarządzania ID, oraz operacji na plikach.
+ */
+
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
