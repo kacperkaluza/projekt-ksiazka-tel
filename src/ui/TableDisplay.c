@@ -1,3 +1,11 @@
+/**
+ * @file TableDisplay.c
+ * @brief Implementacja wyœwietlania tabeli kontaktów z przyciskami akcji
+ * 
+ * Modu³ odpowiada za rysowanie i zarz¹dzanie interaktywn¹ tabel¹ kontaktów,
+ * w³¹czaj¹c w to przyciski edycji i usuwania dla ka¿dego wiersza.
+ */
+
 #define _CRT_SECURE_NO_WARNINGS
 
 #include "TableDisplay.h"
@@ -8,63 +16,71 @@
 #include <allegro5/allegro_font.h>
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h> // For malloc and free
+#include <stdlib.h>
 
-// Use _snprintf_s for MSVC, snprintf otherwise
-#ifdef _MSC_VER
-    #define SNPRINTF(buf, size, fmt, ...) _snprintf_s(buf, size, _TRUNCATE, fmt, __VA_ARGS__)
-#else
-    #define SNPRINTF(buf, size, fmt, ...) snprintf(buf, size, fmt, __VA_ARGS__)
-#endif
+/** @brief Odstêp poziomy tekstu w komórce */
+#define CELL_H_PADDING 8
 
-// Adjust cell padding for smaller font
-#define CELL_H_PADDING 8   // Reduced from 12
-#define CELL_V_PADDING 4   // Reduced from 8
-
-/**
- * @file TableDisplay.c
- * @brief Implementacja wyœwietlania tabeli z danymi kontaktów
- * 
- * Modu³ odpowiada za renderowanie i obs³ugê interaktywnej tabeli wyœwietlaj¹cej
- * listê kontaktów wraz z przyciskami akcji (edycja/usuwanie) dla ka¿dego wiersza.
- */
-
-/**
- * @brief Struktura przechowuj¹ca dane dla przycisków w wierszach tabeli
- */
-typedef struct RowButtonData {
-    Contact* contact;                    ///< WskaŸnik na kontakt powi¹zany z przyciskiem
-    TableRowButtonCallback callback;     ///< Callback wywo³ywany po klikniêciu
-    void* user_data;                    ///< Dane u¿ytkownika przekazywane do callbacka
-} RowButtonData;
+/** @brief Odstêp pionowy tekstu w komórce */
+#define CELL_V_PADDING 4
 
 /**
  * @brief Obs³uguje klikniêcie przycisku w wierszu tabeli
  * 
- * @param user_data WskaŸnik na strukturê RowButtonData
+ * @param user_data WskaŸnik na dane przycisku (RowButtonData)
  */
-void row_button_click_handler(void* user_data);
+void row_button_click_handler(void* user_data) {
+    RowButtonData* data = (RowButtonData*)user_data;
+    if (data && data->callback) {
+        data->callback(data->contact, data->user_data);
+        free(data);
+    }
+}
 
 /**
  * @brief Tworzy kontener na przyciski wierszy tabeli
  * 
- * @return TableRowButtons* WskaŸnik na nowy kontener lub NULL w przypadku b³êdu
+ * @return TableRowButtons* Nowy kontener lub NULL w przypadku b³êdu
  */
-TableRowButtons* table_row_buttons_create();
+TableRowButtons* table_row_buttons_create() {
+    TableRowButtons* buttons = (TableRowButtons*)malloc(sizeof(TableRowButtons));
+    if (buttons) {
+        buttons->button_count = 0;
+        for (int i = 0; i < MAX_TABLE_BUTTONS; i++) {
+            buttons->buttons[i] = NULL;
+        }
+    }
+    return buttons;
+}
 
 /**
  * @brief Zwalnia zasoby kontenera przycisków
  * 
  * @param buttons Kontener do zniszczenia
  */
-void table_row_buttons_destroy(TableRowButtons* buttons);
+void table_row_buttons_destroy(TableRowButtons* buttons) {
+    if (buttons) {
+        table_row_buttons_clear(buttons);
+        free(buttons);
+    }
+}
 
 /**
  * @brief Czyœci wszystkie przyciski z kontenera
  * 
  * @param buttons Kontener do wyczyszczenia
  */
-void table_row_buttons_clear(TableRowButtons* buttons);
+void table_row_buttons_clear(TableRowButtons* buttons) {
+    if (buttons) {
+        for (int i = 0; i < buttons->button_count; i++) {
+            if (buttons->buttons[i]) {
+                button_destroy(buttons->buttons[i]);
+                buttons->buttons[i] = NULL;
+            }
+        }
+        buttons->button_count = 0;
+    }
+}
 
 /**
  * @brief Obs³uguje zdarzenia dla wszystkich przycisków w tabeli
@@ -73,13 +89,30 @@ void table_row_buttons_clear(TableRowButtons* buttons);
  * @param ev Zdarzenie do obs³u¿enia
  * @return true jeœli zdarzenie zosta³o obs³u¿one
  */
-bool table_row_buttons_handle_event(TableRowButtons* buttons, ALLEGRO_EVENT* ev);
+bool table_row_buttons_handle_event(TableRowButtons* buttons, ALLEGRO_EVENT* ev) {
+    if (!buttons || !ev) return false;
+    
+    bool handled = false;
+    for (int i = 0; i < buttons->button_count; i++) {
+        if (buttons->buttons[i]) {
+            if (button_handle_event(buttons->buttons[i], ev)) {
+                handled = true;
+                break;
+            }
+        }
+    }
+    return handled;
+}
 
 /**
- * @brief Rysuje tabelê z danymi kontaktów
+ * @brief Rysuje tabelê kontaktów z przyciskami akcji
  * 
- * Funkcja rysuje tabelê z nag³ówkami, danymi kontaktów i przyciskami akcji.
- * Obs³uguje przewijanie i alternatywne kolory wierszy.
+ * Funkcja rysuje tabelê zawieraj¹c¹ dane kontaktów oraz przyciski
+ * edycji i usuwania dla ka¿dego wiersza. Obs³uguje:
+ * - Przewijanie wierszy
+ * - Automatyczne dopasowanie szerokoœci kolumn
+ * - Alternatywne kolory wierszy
+ * - Interaktywne przyciski akcji
  * 
  * @param x Pozycja X tabeli
  * @param y Pozycja Y tabeli
@@ -87,11 +120,11 @@ bool table_row_buttons_handle_event(TableRowButtons* buttons, ALLEGRO_EVENT* ev)
  * @param col_widths Tablica szerokoœci kolumn
  * @param header_count Liczba kolumn
  * @param headers Tablica nag³ówków kolumn
- * @param contact_head WskaŸnik na pierwszy kontakt
+ * @param contact_head Lista kontaktów
  * @param fontType Typ czcionki
  * @param header_color Kolor nag³ówków
- * @param cell_color Kolor komórek
- * @param grid_color Kolor siatki
+ * @param cell_color Kolor tekstu w komórkach
+ * @param grid_color Kolor linii siatki
  * @param scroll_row Numer pierwszego wyœwietlanego wiersza
  * @param max_visible_rows Maksymalna liczba widocznych wierszy
  * @param edit_callback Callback dla przycisku edycji
@@ -145,11 +178,11 @@ void table_display_draw(
             const char* cell = "";
             char buf[256];
             switch (i) {
-                case 0: SNPRINTF(buf, sizeof(buf), "%d", current->id); cell = buf; break;
+                case 0: snprintf(buf, sizeof(buf), "%d", current->id); cell = buf; break;
                 case 1: cell = current->firstname; break;
                 case 2: cell = current->lastname; break;
                 case 3: cell = current->phone; break;
-                case 4: SNPRINTF(buf, sizeof(buf), "%s %s", current->address.street, current->address.number); cell = buf; break;
+                case 4: snprintf(buf, sizeof(buf), "%s %s", current->address.street, current->address.number); cell = buf; break;
                 case 5: cell = current->address.city; break;
                 case 6: cell = current->address.country; break;
                 default: break;
@@ -226,7 +259,7 @@ void table_display_draw(
         int cell_text_y = row_y + (effective_row_height - font_line_height) / 2;
 
         // ID
-        SNPRINTF(buf, sizeof(buf), "%d", current->id);
+        snprintf(buf, sizeof(buf), "%d", current->id);
         draw_label(col_x + CELL_H_PADDING, cell_text_y, buf, cell_color, fontType);
         col_x += col_actual_widths[0];
         // First Name
@@ -239,7 +272,7 @@ void table_display_draw(
         draw_label(col_x + CELL_H_PADDING, cell_text_y, current->phone, cell_color, fontType);
         col_x += col_actual_widths[3];
         // Address (street + number)
-        SNPRINTF(buf, sizeof(buf), "%s %s", current->address.street, current->address.number);
+        snprintf(buf, sizeof(buf), "%s %s", current->address.street, current->address.number);
         draw_label(col_x + CELL_H_PADDING, cell_text_y, buf, cell_color, fontType);
         col_x += col_actual_widths[4];
         // City
