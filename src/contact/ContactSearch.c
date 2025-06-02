@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdio.h>
 
 static bool stringContains(const char* str, const char* substr) {
     if (!str || !substr) return false;
@@ -95,7 +96,7 @@ Contact* searchContactsByField(Contact* head, const char* query, SearchField fie
 
         case SEARCH_BY_ADDRESS:
             // Combine street and number for address search
-            sprintf(addressBuffer, "%s %s", current->address.street, current->address.number);
+            sprintf_s(addressBuffer, sizeof(addressBuffer), "%s %s", current->address.street, current->address.number);
             if (stringContains(addressBuffer, query)) {
                 match = true;
             }

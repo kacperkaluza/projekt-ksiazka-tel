@@ -1,5 +1,3 @@
-#define _CRT_SECURE_NO_WARNINGS
-
 #include "MainView.h"
 #include <stdlib.h>
 #include <string.h>
@@ -55,7 +53,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     
     // Zamiana tekstu wyszukiwania na małe litery (ignorowanie wielkości liter)
     char search_lower[TEXT_INPUT_MAX_LENGTH];
-    strncpy(search_lower, search_text, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(search_lower, TEXT_INPUT_MAX_LENGTH, search_text, TEXT_INPUT_MAX_LENGTH - 1);
     search_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     
     for (int i = 0; search_lower[i]; i++) {
@@ -67,13 +65,13 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     
     // Sprawdź ID (najpierw konwertuj na string)
     char id_str[20];
-    sprintf(id_str, "%d", contact->id);
+    sprintf_s(id_str, sizeof(id_str), "%d", contact->id);
     if (strstr(id_str, search_lower) != NULL) {
         return true;
     }
     
     // Sprawdź imię
-    strncpy(field_lower, contact->firstname, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(field_lower, TEXT_INPUT_MAX_LENGTH, contact->firstname, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
         field_lower[i] = tolower(field_lower[i]);
@@ -83,7 +81,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     }
     
     // Sprawdź nazwisko
-    strncpy(field_lower, contact->lastname, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(field_lower, TEXT_INPUT_MAX_LENGTH, contact->lastname, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
         field_lower[i] = tolower(field_lower[i]);
@@ -93,7 +91,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     }
     
     // Sprawdź telefon
-    strncpy(field_lower, contact->phone, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(field_lower, TEXT_INPUT_MAX_LENGTH, contact->phone, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
         field_lower[i] = tolower(field_lower[i]);
@@ -104,7 +102,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     
     // Sprawdź pola adresowe
     // Ulica
-    strncpy(field_lower, contact->address.street, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(field_lower, TEXT_INPUT_MAX_LENGTH, contact->address.street, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
         field_lower[i] = tolower(field_lower[i]);
@@ -114,7 +112,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     }
     
     // Miasto
-    strncpy(field_lower, contact->address.city, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(field_lower, TEXT_INPUT_MAX_LENGTH, contact->address.city, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
         field_lower[i] = tolower(field_lower[i]);
@@ -124,7 +122,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
     }
     
     // Kraj
-    strncpy(field_lower, contact->address.country, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(field_lower, TEXT_INPUT_MAX_LENGTH, contact->address.country, TEXT_INPUT_MAX_LENGTH - 1);
     field_lower[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     for (int i = 0; field_lower[i]; i++) {
         field_lower[i] = tolower(field_lower[i]);
@@ -144,7 +142,7 @@ static bool contact_matches_search(Contact* contact, const char* search_text) {
  */
 static void update_search_filter(TextInput* search_input) {
     const char* search_text = text_input_get_text(search_input);
-    strncpy(current_search_text, search_text, TEXT_INPUT_MAX_LENGTH - 1);
+    strncpy_s(current_search_text, TEXT_INPUT_MAX_LENGTH, search_text, TEXT_INPUT_MAX_LENGTH - 1);
     current_search_text[TEXT_INPUT_MAX_LENGTH - 1] = '\0';
     printf("Filtr wyszukiwania zaktualizowany na: %s\n", current_search_text);
 }

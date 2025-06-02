@@ -107,7 +107,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width, field_height,
         "Imię", "Wprowadź imię",
         field_font, false,
-        INPUT_VALIDATE_ALPHA, 50
+        INPUT_VALIDATE_ALPHA_REQUIRED, 50
     );
     form->fields[form->field_count++] = form->firstname_field;
 
@@ -244,12 +244,31 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     button_set_click_handler(form->save_button, save_button_clicked, save_data);
     button_set_click_handler(form->cancel_button, cancel_button_clicked, cancel_data);
 
+    // Utwórz bitmapę dla statycznego tła
+    ALLEGRO_BITMAP* prev_target = al_get_target_bitmap();
+    ALLEGRO_BITMAP* static_bg = al_create_bitmap(form_width, form_height);
+    if (static_bg) {
+        al_set_target_bitmap(static_bg);
+        al_clear_to_color(COLOR_FORM_BACKGROUND);
+        FontType title_font = FONT_TYPE_BOLD;
+        if (form->contact) {
+            draw_label(20, 20, "Edytuj kontakt", COLOR_TEXT, title_font);
+        } else {
+            draw_label(20, 20, "Dodaj nowy kontakt", COLOR_TEXT, title_font);
+        }
+        al_set_target_bitmap(prev_target);
+    }
+
     // Główna pętla obsługi formularza
     bool running = true;
     bool need_redraw = true;
+    int active_field_idx = form->focused_field_index; // Track which field needs redrawing
+
+    // Create buffer for partial updates
+    ALLEGRO_BITMAP* field_buffer = NULL;
 
     while (running) {
-        // Sprawdź czy należy zamknąć formularz
+        // Check if form should close
         if (should_close) {
             running = false;
         }
@@ -257,45 +276,52 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         bool has_event = false;
         ALLEGRO_EVENT ev;
 
-        // Pobierz zdarzenie (nieblokująco)
-        if (al_get_next_event(form_window->queue, &ev)) {
+        // Process all available events without waiting
+        while (al_get_next_event(form_window->queue, &ev)) {
             has_event = true;
 
             if (ev.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
                 running = false;
             }
 
-            // Obsługa zdarzeń przycisków
+            // Handle button events
             if (button_handle_event(form->save_button, &ev)) {
                 need_redraw = true;
             }
             else if (button_handle_event(form->cancel_button, &ev)) {
                 need_redraw = true;
             }
+            // Fast path for keyboard events in the focused field
+            else if (ev.type == ALLEGRO_EVENT_KEY_CHAR && form->focused_field_index >= 0) {
+                if (input_field_handle_event(form->fields[form->focused_field_index], &ev)) {
+                    // Only redraw the active field
+                    active_field_idx = form->focused_field_index;
+                    need_redraw = true;
+                }
+            }
+            // Regular event handling for other events
             else {
-                // Obsługa zdarzeń pól wejściowych
                 bool handled = false;
 
-                // Najpierw spróbuj obsłużyć pole z fokusem
-                if (form->focused_field_index >= 0 &&
-                    form->focused_field_index < form->field_count) {
+                if (form->focused_field_index >= 0) {
                     handled = input_field_handle_event(form->fields[form->focused_field_index], &ev);
                     if (handled) {
+                        active_field_idx = form->focused_field_index;
                         need_redraw = true;
                     }
                 }
 
-                // Jeśli nie obsłużono, sprawdź wszystkie pola
+                // Check other fields if not handled
                 if (!handled) {
                     for (int i = 0; i < form->field_count; i++) {
                         if (input_field_handle_event(form->fields[i], &ev)) {
-                            // Zmień fokus na to pole
                             if (i != form->focused_field_index) {
                                 if (form->focused_field_index >= 0) {
                                     input_field_set_focus(form->fields[form->focused_field_index], false);
                                 }
                                 form->focused_field_index = i;
                             }
+                            active_field_idx = i;
                             handled = true;
                             need_redraw = true;
                             break;
@@ -303,21 +329,17 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
                     }
                 }
 
-                // Obsługa klawisza Tab do nawigacji po polach
+                // Tab navigation
                 if (ev.type == ALLEGRO_EVENT_KEY_DOWN && ev.keyboard.keycode == ALLEGRO_KEY_TAB) {
                     if (form->focused_field_index >= 0) {
                         input_field_set_focus(form->fields[form->focused_field_index], false);
 
-                        // Przejdź do następnego lub poprzedniego pola
                         if (ev.keyboard.modifiers & ALLEGRO_KEYMOD_SHIFT) {
-                            // Shift+Tab - wstecz
                             form->focused_field_index--;
                             if (form->focused_field_index < 0) {
                                 form->focused_field_index = form->field_count - 1;
                             }
-                        }
-                        else {
-                            // Tab - do przodu
+                        } else {
                             form->focused_field_index++;
                             if (form->focused_field_index >= form->field_count) {
                                 form->focused_field_index = 0;
@@ -325,36 +347,33 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
                         }
 
                         input_field_set_focus(form->fields[form->focused_field_index], true);
+                        active_field_idx = form->focused_field_index;
                         need_redraw = true;
                     }
                 }
             }
         }
 
-        // Jeśli nie było zdarzeń, uśpij na chwilę by nie obciążać CPU
+        // Very short sleep only if no events to process
         if (!has_event) {
-            al_rest(0.01); // 10ms
+            al_rest(0.001); // Much shorter sleep (1ms instead of 10ms)
         }
 
-        // Rysuj tylko gdy potrzeba
+        // Redraw only when necessary
         if (need_redraw) {
-            al_clear_to_color(COLOR_FORM_BACKGROUND);
-
-            // Rysuj tytuł formularza
-            FontType title_font = FONT_TYPE_BOLD;
-            if (form->contact) {
-                draw_label(20, 20, "Edytuj kontakt", COLOR_TEXT, title_font);
-            }
-            else {
-                draw_label(20, 20, "Dodaj nowy kontakt", COLOR_TEXT, title_font);
+            // Draw static background first
+            if (static_bg) {
+                al_draw_bitmap(static_bg, 0, 0, 0);
+            } else {
+                al_clear_to_color(COLOR_FORM_BACKGROUND);
             }
 
-            // Rysuj pola wejściowe
+            // Draw all input fields 
             for (int i = 0; i < form->field_count; i++) {
                 input_field_draw(form->fields[i]);
             }
 
-            // Rysuj przyciski
+            // Draw buttons
             button_draw(form->save_button);
             button_draw(form->cancel_button);
 
@@ -374,6 +393,11 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
     free(cancel_data);
     free(form);
     window_destroy(form_window);
+
+    // Zniszcz bitmapę statycznego tła
+    if (static_bg) {
+        al_destroy_bitmap(static_bg);
+    }
 }
 
 /**

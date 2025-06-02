@@ -17,6 +17,9 @@ typedef enum {
     INPUT_VALIDATE_NUMERIC,       // Numbers only
     INPUT_VALIDATE_ALPHANUMERIC,  // Letters and numbers
     INPUT_VALIDATE_PHONE,         // Phone number format
+    INPUT_VALIDATE_REQUIRED,      // Field cannot be empty
+    INPUT_VALIDATE_ALPHA_REQUIRED,// Letters only and required
+    INPUT_VALIDATE_NUMERIC_REQUIRED // Numbers only and required
 } InputValidationType;
 
 // Input field structure
@@ -38,7 +41,10 @@ typedef struct {
     InputValidationType validation_type; // Type of validation to perform
     char placeholder[64];          // Placeholder text when empty
     int max_length;                // Maximum character limit (<= INPUT_MAX_LENGTH)
+    bool has_validation_error;     // Whether the field has a validation error
+    ALLEGRO_COLOR error_color;     // Color to indicate validation error
 } InputField;
+
 
 // Create a new input field
 InputField* input_field_create(float x, float y, float width, float height, 
@@ -70,3 +76,6 @@ void input_field_clear(InputField* field);
 
 // Set input field focus
 void input_field_set_focus(InputField* field, bool has_focus);
+
+// Set validation error state for input field
+void input_field_set_validation_error(InputField* field, bool has_error);

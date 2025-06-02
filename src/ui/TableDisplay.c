@@ -99,7 +99,7 @@ void table_display_draw(
     int start_x = x;
     int start_y = y;
     int table_width = 0;
-    int col_actual_widths[16]; // Support up to 16 columns
+    int col_actual_widths[16] = { 0 }; // Support up to 16 columns
 
     // Get font and font metrics
     ALLEGRO_FONT* font = font_constants_get(fontType);
@@ -233,7 +233,7 @@ void table_display_draw(
         
         // Create buttons for this row and add to the container
         Button* edit_button = button_create_with_icon(
-            col_x + 10, row_y + (effective_row_height - 28) / 2, // Center buttons vertically
+            col_x + 10, row_y + (effective_row_height - 28) / 2.0f, // Center buttons vertically
             32, 28, // Slightly larger buttons for better touch targets
             COLOR_BUTTON_GREEN, COLOR_BUTTON_TEXT,
             NULL, fontType,
@@ -241,7 +241,7 @@ void table_display_draw(
         );
         
         Button* delete_button = button_create_with_icon(
-            col_x + buttons_width - 42, row_y + (effective_row_height - 28) / 2, // Better positioning
+            col_x + buttons_width - 42, row_y + (effective_row_height - 28) / 2.0f, // Better positioning
             32, 28,
             COLOR_BUTTON_RED, COLOR_BUTTON_TEXT,
             NULL, fontType,

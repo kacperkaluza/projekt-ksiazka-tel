@@ -191,11 +191,13 @@ void dropdown_list_draw(DropdownList* dropdown) {
                 );
             }
 
-            // Tekst pozycji
-            al_draw_text(font, dropdown->text_color,
-                dropdown->x + DROPDOWN_PADDING_X,
-                item_y + (item_height - al_get_font_line_height(font)) / 2,
-                ALLEGRO_ALIGN_LEFT, dropdown->items[item_index]);
+            // Ensure item_index is within bounds before accessing dropdown->items
+            if (item_index >= 0 && item_index < dropdown->item_count) {
+                al_draw_text(font, dropdown->text_color,
+                    dropdown->x + DROPDOWN_PADDING_X,
+                    item_y + (item_height - al_get_font_line_height(font)) / 2,
+                    ALLEGRO_ALIGN_LEFT, dropdown->items[item_index]);
+            }
 
             // Linia oddzielająca pozycje (oprócz ostatniej)
             if (i < visible_items - 1) {

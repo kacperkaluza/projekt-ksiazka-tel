@@ -5,60 +5,95 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <time.h>
 
-
+// Helper function to validate a character based on validation type
 // Helper function to validate a character based on validation type
 static bool is_valid_char(char c, InputValidationType validation_type) {
     switch (validation_type) {
-        case INPUT_VALIDATE_ALPHA:
-            return isalpha(c) || c == ' ' || c == '-';
-        
-        case INPUT_VALIDATE_NUMERIC:
-            return isdigit(c);
-        
-        case INPUT_VALIDATE_ALPHANUMERIC:
-            return isalnum(c) || c == ' ' || c == '-';
-        
-        case INPUT_VALIDATE_PHONE:
-            return isdigit(c) || c == '+' || c == '-' || c == '(' || c == ')' || c == ' ';
-        
-        case INPUT_VALIDATE_NONE:
-        default:
-            return true;
+    case INPUT_VALIDATE_ALPHA:
+    case INPUT_VALIDATE_ALPHA_REQUIRED:
+        return isalpha(c) || c == ' ' || c == '-';
+
+    case INPUT_VALIDATE_NUMERIC:
+    case INPUT_VALIDATE_NUMERIC_REQUIRED:
+        return isdigit(c);
+
+    case INPUT_VALIDATE_ALPHANUMERIC:
+        return isalnum(c) || c == ' ' || c == '-';
+
+    case INPUT_VALIDATE_PHONE:
+        return isdigit(c) || c == '+' || c == '-' || c == '(' || c == ')' || c == ' ';
+
+    case INPUT_VALIDATE_REQUIRED:
+    case INPUT_VALIDATE_NONE:
+    default:
+        return true;
     }
 }
 
 // Helper function to validate the entire text content
 static bool validate_text(const char* text, InputValidationType validation_type) {
-    // Empty text is considered valid
+    // Check for required fields first
+    if ((validation_type == INPUT_VALIDATE_REQUIRED ||
+        validation_type == INPUT_VALIDATE_ALPHA_REQUIRED ||
+        validation_type == INPUT_VALIDATE_NUMERIC_REQUIRED) &&
+        (!text || *text == '\0')) {
+        return false;  // Empty text is invalid for required fields
+    }
+
+    // Empty text is considered valid for non-required fields
     if (!text || *text == '\0') return true;
-    
+
     int len = strlen(text);
-    
+
     // Basic validation - check each character
     for (int i = 0; i < len; i++) {
-        if (!is_valid_char(text[i], validation_type)) {
+        // For alpha and alpha_required
+        if ((validation_type == INPUT_VALIDATE_ALPHA ||
+            validation_type == INPUT_VALIDATE_ALPHA_REQUIRED) &&
+            !(isalpha(text[i]) || text[i] == ' ' || text[i] == '-')) {
+            return false;
+        }
+
+        // For numeric and numeric_required
+        if ((validation_type == INPUT_VALIDATE_NUMERIC ||
+            validation_type == INPUT_VALIDATE_NUMERIC_REQUIRED) &&
+            !isdigit(text[i])) {
+            return false;
+        }
+
+        // For alphanumeric
+        if (validation_type == INPUT_VALIDATE_ALPHANUMERIC &&
+            !(isalnum(text[i]) || text[i] == ' ' || text[i] == '-')) {
+            return false;
+        }
+
+        // For phone
+        if (validation_type == INPUT_VALIDATE_PHONE &&
+            !(isdigit(text[i]) || text[i] == '+' || text[i] == '-' ||
+                text[i] == '(' || text[i] == ')' || text[i] == ' ')) {
             return false;
         }
     }
-    
+
     // Additional format-specific validation
     switch (validation_type) {
-        case INPUT_VALIDATE_PHONE:
-            // Basic phone validation - check minimum digits
-            {
-                int digit_count = 0;
-                for (int i = 0; i < len; i++) {
-                    if (isdigit(text[i])) digit_count++;
-                }
-                if (digit_count < 7) return false;  // At least 7 digits in a phone number
-            }
-            break;
-            
-        default:
-            break;
+    case INPUT_VALIDATE_PHONE:
+        // Basic phone validation - check minimum digits
+    {
+        int digit_count = 0;
+        for (int i = 0; i < len; i++) {
+            if (isdigit(text[i])) digit_count++;
+        }
+        if (digit_count < 7) return false;  // At least 7 digits in a phone number
     }
-    
+    break;
+
+    default:
+        break;
+    }
+
     return true;
 }
 
@@ -161,7 +196,7 @@ void input_field_draw(InputField* field) {
     
     // Determine text to display
     const char* display_text = field->text;
-    char password_text[INPUT_MAX_LENGTH];
+    char password_text[INPUT_MAX_LENGTH] = {""};
     
     if (field->is_password && field->text[0] != '\0') {
         // Create a string of asterisks for password
@@ -268,6 +303,7 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
     if (!field->has_focus) return false;
     
     if (ev->type == ALLEGRO_EVENT_KEY_CHAR) {
+        size_t text_len = strlen(field->text);
         int keycode = ev->keyboard.keycode;
         int unichar = ev->keyboard.unichar;
         
@@ -287,21 +323,21 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
                         }
                         
                         // Delete selected text
-                        memmove(field->text + start, field->text + end, strlen(field->text) - end + 1);
+                        memmove(field->text + start, field->text + end, text_len - end + 1);
                         field->cursor_pos = start;
                         field->selection_start = -1;
                         field->selection_end = -1;
                     } else {
                         // Delete character before cursor
                         memmove(field->text + field->cursor_pos - 1, field->text + field->cursor_pos, 
-                                strlen(field->text) - field->cursor_pos + 1);
+                                text_len - field->cursor_pos + 1);
                         field->cursor_pos--;
                     }
                 }
                 return true;
                 
             case ALLEGRO_KEY_DELETE:
-                if (field->cursor_pos < strlen(field->text)) {
+                if (field->cursor_pos < text_len) {
                     // If there's a selection, delete it
                     if (field->selection_start >= 0) {
                         int start = field->selection_start;
@@ -314,14 +350,14 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
                         }
                         
                         // Delete selected text
-                        memmove(field->text + start, field->text + end, strlen(field->text) - end + 1);
+                        memmove(field->text + start, field->text + end, text_len - end + 1);
                         field->cursor_pos = start;
                         field->selection_start = -1;
                         field->selection_end = -1;
                     } else {
                         // Delete character at cursor
                         memmove(field->text + field->cursor_pos, field->text + field->cursor_pos + 1, 
-                                strlen(field->text) - field->cursor_pos);
+                                text_len - field->cursor_pos);
                     }
                 }
                 return true;
@@ -335,7 +371,7 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
                 return true;
                 
             case ALLEGRO_KEY_RIGHT:
-                if (field->cursor_pos < strlen(field->text)) {
+                if (field->cursor_pos < text_len) {
                     field->cursor_pos++;
                 }
                 field->selection_start = -1;
@@ -349,7 +385,7 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
                 return true;
                 
             case ALLEGRO_KEY_END:
-                field->cursor_pos = strlen(field->text);
+                field->cursor_pos = text_len;
                 field->selection_start = -1;
                 field->selection_end = -1;
                 return true;
@@ -369,7 +405,7 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
             }
             
             // Check if field is full
-            if (strlen(field->text) >= field->max_length) {
+            if (text_len >= field->max_length) {
                 return true;  // Handled but ignored
             }
             
@@ -385,15 +421,16 @@ bool input_field_handle_event(InputField* field, ALLEGRO_EVENT* ev) {
                 }
                 
                 // Delete selected text
-                memmove(field->text + start, field->text + end, strlen(field->text) - end + 1);
+                memmove(field->text + start, field->text + end, text_len - end + 1);
                 field->cursor_pos = start;
                 field->selection_start = -1;
                 field->selection_end = -1;
+                text_len = strlen(field->text); // update cached length after deletion
             }
             
             // Insert character at cursor position
             memmove(field->text + field->cursor_pos + 1, field->text + field->cursor_pos, 
-                    strlen(field->text) - field->cursor_pos + 1);
+                    text_len - field->cursor_pos + 1);
             field->text[field->cursor_pos] = c;
             field->cursor_pos++;
             

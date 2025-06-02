@@ -122,16 +122,16 @@
     <ClInclude Include="src\constants\FileConstants.h">
       <Filter>Constants\Headers</Filter>
     </ClInclude>
-    <ClInclude Include="src\contact\contactType.h">
-      <Filter>Contact</Filter>
-    </ClInclude>
-    <ClInclude Include="src\contact\ContactSort.h">
+    <ClInclude Include="src\contact\ContactManager.h">
       <Filter>Contact</Filter>
     </ClInclude>
     <ClInclude Include="src\contact\ContactSearch.h">
       <Filter>Contact</Filter>
     </ClInclude>
-    <ClInclude Include="src\contact\ContactManager.h">
+    <ClInclude Include="src\contact\ContactSort.h">
+      <Filter>Contact</Filter>
+    </ClInclude>
+    <ClInclude Include="src\contact\contactType.h">
       <Filter>Contact</Filter>
     </ClInclude>
   </ItemGroup>

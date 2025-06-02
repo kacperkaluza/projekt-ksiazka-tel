@@ -190,7 +190,7 @@ void button_draw(Button* button) {
 
     // Rysuj ikonę jeśli jest
     if (button->icon) {
-        float icon_y = center_y - icon_height / 2;
+        float icon_y = center_y - (float)icon_height / 2.0f;
         al_draw_bitmap(button->icon, start_x, icon_y, 0);
 
         // Jeśli mamy etykietę, przesuwamy pozycję startową tekstu
@@ -201,7 +201,7 @@ void button_draw(Button* button) {
 
     // Rysuj tekst etykiety jeśli jest
     if (button->label && font) {
-        float text_y = center_y - font_height / 2;
+        float text_y = center_y - (float)font_height / 2.0f;
         al_draw_text(font, button->text_color, start_x, text_y, 0, button->label);
     }
 }
