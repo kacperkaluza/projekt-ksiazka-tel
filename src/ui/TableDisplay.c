@@ -21,64 +21,84 @@
 #define CELL_H_PADDING 8   // Reduced from 12
 #define CELL_V_PADDING 4   // Reduced from 8
 
-// Button click handler for table row buttons
-void row_button_click_handler(void* user_data) {
-    RowButtonData* data = (RowButtonData*)user_data;
-    if (data && data->callback) {
-        data->callback(data->contact, data->user_data);
-        free(data);
-    }
-}
+/**
+ * @file TableDisplay.c
+ * @brief Implementacja wyœwietlania tabeli z danymi kontaktów
+ * 
+ * Modu³ odpowiada za renderowanie i obs³ugê interaktywnej tabeli wyœwietlaj¹cej
+ * listê kontaktów wraz z przyciskami akcji (edycja/usuwanie) dla ka¿dego wiersza.
+ */
 
-// Create table row buttons container
-TableRowButtons* table_row_buttons_create() {
-    TableRowButtons* buttons = (TableRowButtons*)malloc(sizeof(TableRowButtons));
-    if (buttons) {
-        buttons->button_count = 0;
-        for (int i = 0; i < MAX_TABLE_BUTTONS; i++) {
-            buttons->buttons[i] = NULL;
-        }
-    }
-    return buttons;
-}
+/**
+ * @brief Struktura przechowuj¹ca dane dla przycisków w wierszach tabeli
+ */
+typedef struct RowButtonData {
+    Contact* contact;                    ///< WskaŸnik na kontakt powi¹zany z przyciskiem
+    TableRowButtonCallback callback;     ///< Callback wywo³ywany po klikniêciu
+    void* user_data;                    ///< Dane u¿ytkownika przekazywane do callbacka
+} RowButtonData;
 
-// Destroy table row buttons container
-void table_row_buttons_destroy(TableRowButtons* buttons) {
-    if (buttons) {
-        table_row_buttons_clear(buttons);
-        free(buttons);
-    }
-}
+/**
+ * @brief Obs³uguje klikniêcie przycisku w wierszu tabeli
+ * 
+ * @param user_data WskaŸnik na strukturê RowButtonData
+ */
+void row_button_click_handler(void* user_data);
 
-// Clear all buttons from container
-void table_row_buttons_clear(TableRowButtons* buttons) {
-    if (buttons) {
-        for (int i = 0; i < buttons->button_count; i++) {
-            if (buttons->buttons[i]) {
-                button_destroy(buttons->buttons[i]);
-                buttons->buttons[i] = NULL;
-            }
-        }
-        buttons->button_count = 0;
-    }
-}
+/**
+ * @brief Tworzy kontener na przyciski wierszy tabeli
+ * 
+ * @return TableRowButtons* WskaŸnik na nowy kontener lub NULL w przypadku b³êdu
+ */
+TableRowButtons* table_row_buttons_create();
 
-// Handle events for all table row buttons
-bool table_row_buttons_handle_event(TableRowButtons* buttons, ALLEGRO_EVENT* ev) {
-    if (!buttons || !ev) return false;
-    
-    bool handled = false;
-    for (int i = 0; i < buttons->button_count; i++) {
-        if (buttons->buttons[i]) {
-            if (button_handle_event(buttons->buttons[i], ev)) {
-                handled = true;
-                break;
-            }
-        }
-    }
-    return handled;
-}
+/**
+ * @brief Zwalnia zasoby kontenera przycisków
+ * 
+ * @param buttons Kontener do zniszczenia
+ */
+void table_row_buttons_destroy(TableRowButtons* buttons);
 
+/**
+ * @brief Czyœci wszystkie przyciski z kontenera
+ * 
+ * @param buttons Kontener do wyczyszczenia
+ */
+void table_row_buttons_clear(TableRowButtons* buttons);
+
+/**
+ * @brief Obs³uguje zdarzenia dla wszystkich przycisków w tabeli
+ * 
+ * @param buttons Kontener przycisków
+ * @param ev Zdarzenie do obs³u¿enia
+ * @return true jeœli zdarzenie zosta³o obs³u¿one
+ */
+bool table_row_buttons_handle_event(TableRowButtons* buttons, ALLEGRO_EVENT* ev);
+
+/**
+ * @brief Rysuje tabelê z danymi kontaktów
+ * 
+ * Funkcja rysuje tabelê z nag³ówkami, danymi kontaktów i przyciskami akcji.
+ * Obs³uguje przewijanie i alternatywne kolory wierszy.
+ * 
+ * @param x Pozycja X tabeli
+ * @param y Pozycja Y tabeli
+ * @param row_height Wysokoœæ wiersza
+ * @param col_widths Tablica szerokoœci kolumn
+ * @param header_count Liczba kolumn
+ * @param headers Tablica nag³ówków kolumn
+ * @param contact_head WskaŸnik na pierwszy kontakt
+ * @param fontType Typ czcionki
+ * @param header_color Kolor nag³ówków
+ * @param cell_color Kolor komórek
+ * @param grid_color Kolor siatki
+ * @param scroll_row Numer pierwszego wyœwietlanego wiersza
+ * @param max_visible_rows Maksymalna liczba widocznych wierszy
+ * @param edit_callback Callback dla przycisku edycji
+ * @param delete_callback Callback dla przycisku usuwania
+ * @param user_data Dane u¿ytkownika dla callbacków
+ * @param row_buttons Kontener na przyciski wierszy
+ */
 void table_display_draw(
     int x, int y,
     int row_height,

@@ -1,3 +1,15 @@
+/**
+ * @file TextInput.c
+ * @brief Implementacja pola wprowadzania tekstu z zaawansowanymi funkcjami edycji
+ * 
+ * Modu³ zapewnia interaktywne pole tekstowe z obs³ug¹:
+ * - Kursora tekstowego z miganiem
+ * - Zaznaczania tekstu
+ * - Schowka (kopiuj/wklej)
+ * - Tekstu zastêpczego (placeholder)
+ * - Trybu tylko do odczytu
+ */
+
 #define _CRT_SECURE_NO_WARNINGS
 
 #include "TextInput.h"
@@ -6,12 +18,20 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-// Internal constants
-#define TEXT_PADDING_X 10
-#define TEXT_PADDING_Y 8
-#define CURSOR_BLINK_RATE 0.5 // Cursor blinks every 0.5 seconds
+/**
+ * @brief Sta³e wewnêtrzne modu³u
+ */
+#define TEXT_PADDING_X 10        ///< Odstêp tekstu od krawêdzi w poziomie
+#define TEXT_PADDING_Y 8         ///< Odstêp tekstu od krawêdzi w pionie
+#define CURSOR_BLINK_RATE 0.5    ///< Czêstotliwoœæ migania kursora w sekundach
 
-// Helper function to get cursor position from mouse x coordinate
+/**
+ * @brief Oblicza pozycjê kursora na podstawie wspó³rzêdnej X myszy
+ * 
+ * @param input Pole tekstowe
+ * @param mouse_x Wspó³rzêdna X myszy
+ * @return int Pozycja kursora w tekœcie
+ */
 static int get_cursor_pos_from_x(TextInput* input, float mouse_x) {
     if (!input) return 0;
     
@@ -52,6 +72,17 @@ static int get_cursor_pos_from_x(TextInput* input, float mouse_x) {
     return len;
 }
 
+/**
+ * @brief Tworzy nowe pole wprowadzania tekstu
+ * 
+ * @param x Pozycja X pola
+ * @param y Pozycja Y pola
+ * @param width Szerokoœæ pola
+ * @param height Wysokoœæ pola
+ * @param placeholder Tekst zastêpczy
+ * @param font_type Typ czcionki
+ * @return TextInput* WskaŸnik na utworzone pole lub NULL w przypadku b³êdu
+ */
 TextInput* text_input_create(
     float x, float y, 
     float width, float height,
@@ -88,12 +119,22 @@ TextInput* text_input_create(
     return input;
 }
 
+/**
+ * @brief Zwalnia zasoby pola tekstowego
+ * 
+ * @param input Pole do zniszczenia
+ */
 void text_input_destroy(TextInput* input) {
     if (input) {
         free(input);
     }
 }
 
+/**
+ * @brief Rysuje pole tekstowe
+ * 
+ * @param input Pole do narysowania
+ */
 void text_input_draw(TextInput* input) {
     if (!input) return;
     
@@ -185,6 +226,13 @@ void text_input_draw(TextInput* input) {
     }
 }
 
+/**
+ * @brief Obs³uguje zdarzenia dla pola tekstowego
+ * 
+ * @param input Pole tekstowe
+ * @param ev Zdarzenie do obs³u¿enia
+ * @return true jeœli zdarzenie zosta³o obs³u¿one
+ */
 bool text_input_handle_event(TextInput* input, ALLEGRO_EVENT* ev) {
     if (!input || !ev) return false;
     
@@ -336,6 +384,12 @@ bool text_input_handle_event(TextInput* input, ALLEGRO_EVENT* ev) {
     return false;
 }
 
+/**
+ * @brief Ustawia tekst w polu
+ * 
+ * @param input Pole tekstowe
+ * @param text Tekst do ustawienia
+ */
 void text_input_set_text(TextInput* input, const char* text) {
     if (!input || !text) return;
     
@@ -346,11 +400,22 @@ void text_input_set_text(TextInput* input, const char* text) {
     input->selection_end = -1;
 }
 
+/**
+ * @brief Pobiera aktualny tekst z pola
+ * 
+ * @param input Pole tekstowe
+ * @return const char* WskaŸnik na tekst lub NULL w przypadku b³êdu
+ */
 const char* text_input_get_text(TextInput* input) {
     if (!input) return NULL;
     return input->text;
 }
 
+/**
+ * @brief Czyœci zawartoœæ pola
+ * 
+ * @param input Pole tekstowe
+ */
 void text_input_clear(TextInput* input) {
     if (!input) return;
     
@@ -360,6 +425,12 @@ void text_input_clear(TextInput* input) {
     input->selection_end = -1;
 }
 
+/**
+ * @brief Ustawia fokus na polu
+ * 
+ * @param input Pole tekstowe
+ * @param has_focus Czy pole ma mieæ fokus
+ */
 void text_input_set_focus(TextInput* input, bool has_focus) {
     if (!input) return;
     
@@ -368,6 +439,12 @@ void text_input_set_focus(TextInput* input, bool has_focus) {
     input->last_blink_time = al_get_time(); // Reset blink timer
 }
 
+/**
+ * @brief Ustawia tryb tylko do odczytu
+ * 
+ * @param input Pole tekstowe
+ * @param read_only Czy pole ma byæ tylko do odczytu
+ */
 void text_input_set_readonly(TextInput* input, bool read_only) {
     if (!input) return;
     

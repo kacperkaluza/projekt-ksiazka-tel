@@ -1,4 +1,13 @@
-﻿#define _CRT_SECURE_NO_WARNINGS
+﻿/**
+ * @file main.c
+ * @brief Główny plik programu książki telefonicznej
+ * 
+ * Program umożliwia zarządzanie kontaktami, w tym ich dodawanie, edycję, 
+ * usuwanie oraz wyszukiwanie. Wykorzystuje bibliotekę Allegro 5 do
+ * stworzenia graficznego interfejsu użytkownika.
+ */
+
+#define _CRT_SECURE_NO_WARNINGS
 
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_primitives.h>
@@ -12,8 +21,15 @@
 #include "contact/ContactType.h"
 #include "contact/ContactManager.h"
 
+/** @brief Globalna lista kontaktów */
 Contact* contact_head = NULL;
 
+/**
+ * @brief Tworzy przykładowe kontakty testowe
+ * 
+ * Funkcja tworzy 10 przykładowych kontaktów z różnymi danymi,
+ * które mogą być wykorzystane do testowania aplikacji.
+ */
 void create_placeholder_contacts() {
     // Create addresses for placeholder contacts
     Address address1 = { "Main St", "1", "00-001", "Warsaw", "Poland" };
@@ -49,6 +65,12 @@ void create_placeholder_contacts() {
     printf("Created %d placeholder contacts\n", 10);
 }
 
+/**
+ * @brief Zapisuje kontakty do plików
+ * 
+ * Zapisuje wszystkie kontakty zarówno w formacie binarnym,
+ * jak i tekstowym dla celów kopii zapasowej.
+ */
 void save_contacts_to_files() {
     if (contact_head) {
         printf("Saving placeholder contacts to files...\n");
@@ -66,6 +88,15 @@ void save_contacts_to_files() {
     }
 }
 
+/**
+ * @brief Główna funkcja programu
+ * 
+ * Inicjalizuje bibliotekę Allegro i jej komponenty,
+ * obsługuje tworzenie przykładowych danych (jeśli użytkownik tego chce),
+ * oraz uruchamia główne okno aplikacji.
+ * 
+ * @return int Kod zakończenia programu (0 - sukces, -1 - błąd)
+ */
 int main() {
     // Check if we want to generate and save placeholder data
     printf("Do you want to create and save placeholder contacts? (y/n): ");

@@ -1,3 +1,12 @@
+/**
+ * @file MainView.c
+ * @brief Implementacja głównego widoku aplikacji książki adresowej
+ *
+ * Ten plik zawiera implementację głównego interfejsu użytkownika aplikacji,
+ * w tym wyświetlanie listy kontaktów, obsługę sortowania, filtrowania
+ * i podstawowych operacji na kontaktach (dodawanie, edycja, usuwanie).
+ */
+
 #include "MainView.h"
 #include <stdlib.h>
 #include <string.h>
@@ -20,11 +29,15 @@
 // Zewnętrzna deklaracja, aby uzyskać dostęp do contact_head z main.c
 extern Contact* contact_head;
 
-// Globalne zmienne do śledzenia aktualnego pola i kierunku sortowania
+/**
+ * @brief Stan sortowania kontaktów
+ */
 static SortField current_sort_field = SORT_BY_ID;
 static SortDirection current_sort_direction = SORT_ASCENDING;
 
-// Globalna zmienna do filtrowania kontaktów
+/**
+ * @brief Bufor tekstu do filtrowania kontaktów
+ */
 static char current_search_text[TEXT_INPUT_MAX_LENGTH] = "";
 
 // Deklaracje funkcji obsługujących akcje na kontaktach
