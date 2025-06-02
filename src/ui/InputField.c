@@ -155,6 +155,7 @@ void input_field_draw(InputField* field) {
                      field->x + field->width, field->y + field->height, 
                      border, border_thickness);
     
+
     // Calculate padding and text position
     float padding_x = 8;  // Horizontal padding inside the field
     float padding_y = (field->height - al_get_font_line_height(font)) / 2;
