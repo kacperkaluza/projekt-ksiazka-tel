@@ -159,18 +159,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\constants\FileConstants.c" />
+    <ClCompile Include="src\constants\FontConstants.c" />
+    <ClCompile Include="src\constants\IconConstants.c" />
+    <ClCompile Include="src\contact\ContactManager.c" />
+    <ClCompile Include="src\contact\ContactSearch.c" />
+    <ClCompile Include="src\contact\ContactSort.c" />
     <ClCompile Include="src\main.c" />
     <ClCompile Include="src\ui\Button.c" />
     <ClCompile Include="src\ui\DropdownList.c" />
-    <ClCompile Include="src\ui\FontConstants.c" />
-    <ClCompile Include="src\ui\IconConstants.c" />
     <ClCompile Include="src\ui\InputField.c" />
     <ClCompile Include="src\ui\Label.c" />
     <ClCompile Include="src\ui\TableDisplay.c" />
     <ClCompile Include="src\ui\TextInput.c" />
     <ClCompile Include="src\ui\Window.c" />
-    <ClCompile Include="src\utils\contact\contact.c" />
-    <ClCompile Include="src\utils\file\filename.c" />
     <ClCompile Include="src\utils\utils.c" />
     <ClCompile Include="src\views\ContactFormView.c" />
     <ClCompile Include="src\views\MainView.c" />
@@ -181,19 +183,21 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\types\contactType.h" />
+    <ClInclude Include="src\constants\FileConstants.h" />
+    <ClInclude Include="src\constants\FontConstants.h" />
+    <ClInclude Include="src\constants\IconConstants.h" />
+    <ClInclude Include="src\contact\ContactManager.h" />
+    <ClInclude Include="src\contact\ContactSearch.h" />
+    <ClInclude Include="src\contact\ContactSort.h" />
+    <ClInclude Include="src\contact\contactType.h" />
     <ClInclude Include="src\ui\Button.h" />
     <ClInclude Include="src\ui\Colors.h" />
     <ClInclude Include="src\ui\DropdownList.h" />
-    <ClInclude Include="src\ui\FontConstants.h" />
-    <ClInclude Include="src\ui\IconConstants.h" />
     <ClInclude Include="src\ui\InputField.h" />
     <ClInclude Include="src\ui\Label.h" />
     <ClInclude Include="src\ui\TableDisplay.h" />
     <ClInclude Include="src\ui\TextInput.h" />
     <ClInclude Include="src\ui\Window.h" />
-    <ClInclude Include="src\utils\contact\contact.h" />
-    <ClInclude Include="src\utils\file\filename.h" />
     <ClInclude Include="src\utils\utils.h" />
     <ClInclude Include="src\views\ContactFormView.h" />
     <ClInclude Include="src\views\MainView.h" />

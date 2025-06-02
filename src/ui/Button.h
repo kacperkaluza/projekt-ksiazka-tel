@@ -3,7 +3,7 @@
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_primitives.h>
-#include "FontConstants.h"
+#include "../constants/FontConstants.h"
 
 // Button states
 typedef enum {

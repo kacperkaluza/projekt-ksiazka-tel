@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../ui/Window.h"
-#include "../types/contactType.h"
+#include "../contact/ContactType.h"
 
 // Function to create and show the contact form dialog
 void contact_form_view_create(Window* parent_window, Contact* contact_to_edit);

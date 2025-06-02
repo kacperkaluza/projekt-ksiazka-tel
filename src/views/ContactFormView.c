@@ -4,10 +4,10 @@
 #include "../ui/Label.h"
 #include "../ui/Button.h"
 #include "../ui/InputField.h"
-#include "../ui/FontConstants.h"
+#include "../constants/FontConstants.h"
 #include "../ui/Colors.h"
-#include "../ui/IconConstants.h"
-#include "../utils/contact/contact.h"
+#include "../constants/IconConstants.h"
+#include "../contact/ContactManager.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

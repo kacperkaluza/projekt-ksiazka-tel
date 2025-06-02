@@ -1,5 +1,5 @@
 #pragma once  
-#include "../types/contactType.h"
+#include "../contact/ContactType.h"
 
 void readCharLine(char* buffer, int size);  
 int getIDfromFile(const char* filename);  

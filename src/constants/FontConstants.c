@@ -1,4 +1,4 @@
-#include "FontConstants.h"
+#include "../constants/FontConstants.h"
 #include <allegro5/allegro_ttf.h>
 #include <stdio.h>
 

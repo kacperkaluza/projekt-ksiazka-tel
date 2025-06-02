@@ -4,7 +4,7 @@
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_primitives.h>
 #include <stdbool.h>
-#include "FontConstants.h"
+#include "../constants/FontConstants.h"
 #include "Colors.h"
 
 // Maximum length of text in an input field

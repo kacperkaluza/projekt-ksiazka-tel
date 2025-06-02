@@ -1,7 +1,7 @@
 #pragma once
 #include <allegro5/allegro_color.h>
-#include "../types/contactType.h"
-#include "FontConstants.h"
+#include "../contact/ContactType.h"
+#include "../constants/FontConstants.h"
 #include "Button.h"
 
 // Maximum number of buttons per table

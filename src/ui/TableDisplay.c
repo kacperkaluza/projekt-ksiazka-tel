@@ -3,7 +3,7 @@
 #include "TableDisplay.h"
 #include "Label.h"
 #include "Colors.h"
-#include "IconConstants.h"
+#include "../constants/IconConstants.h"
 #include <allegro5/allegro_primitives.h>
 #include <allegro5/allegro_font.h>
 #include <stdio.h>

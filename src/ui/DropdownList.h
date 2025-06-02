@@ -4,7 +4,7 @@
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_primitives.h>
 #include <stdbool.h>
-#include "FontConstants.h"
+#include "../constants/FontConstants.h"
 #include "Colors.h"
 
 // Maximum number of items in a dropdown list

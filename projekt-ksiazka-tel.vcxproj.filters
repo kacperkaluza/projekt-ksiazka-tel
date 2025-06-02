@@ -10,23 +10,23 @@
     <Filter Include="Utils">
       <UniqueIdentifier>{914a991b-ca18-4e12-9403-43d10c3454e9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utils\Contact">
-      <UniqueIdentifier>{05429cb1-21cf-490e-805e-dbb5e4b32abb}</UniqueIdentifier>
+    <Filter Include="Constants">
+      <UniqueIdentifier>{b4061a0c-b745-43df-b3fd-71f18d92d5a1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Utils\File">
-      <UniqueIdentifier>{cd60fc97-70d2-4454-b135-33a3244e3dea}</UniqueIdentifier>
+    <Filter Include="Ui\Headers">
+      <UniqueIdentifier>{2938c46a-0c11-4b5d-91dd-ed12e4eb4c4f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Types">
-      <UniqueIdentifier>{69f12d05-f50d-449a-a101-99a145a5c5d1}</UniqueIdentifier>
+    <Filter Include="Constants\Headers">
+      <UniqueIdentifier>{586d95c6-4619-4ec1-bd10-22196f77e848}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Contact">
+      <UniqueIdentifier>{07e6be84-d406-4c8c-b5c2-80e5161d79a5}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\main.c" />
     <ClCompile Include="src\utils\utils.c">
       <Filter>Utils</Filter>
-    </ClCompile>
-    <ClCompile Include="src\utils\contact\contact.c">
-      <Filter>Utils\Contact</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\Window.c">
       <Filter>Ui</Filter>
@@ -35,9 +35,6 @@
       <Filter>Views</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\Label.c">
-      <Filter>Ui</Filter>
-    </ClCompile>
-    <ClCompile Include="src\ui\FontConstants.c">
       <Filter>Ui</Filter>
     </ClCompile>
     <ClCompile Include="src\ui\TableDisplay.c">
@@ -49,9 +46,6 @@
     <ClCompile Include="src\views\ContactFormView.c">
       <Filter>Views</Filter>
     </ClCompile>
-    <ClCompile Include="src\ui\IconConstants.c">
-      <Filter>Ui</Filter>
-    </ClCompile>
     <ClCompile Include="src\ui\InputField.c">
       <Filter>Ui</Filter>
     </ClCompile>
@@ -61,8 +55,23 @@
     <ClCompile Include="src\ui\TextInput.c">
       <Filter>Ui</Filter>
     </ClCompile>
-    <ClCompile Include="src\utils\file\filename.c">
-      <Filter>Utils\File</Filter>
+    <ClCompile Include="src\constants\IconConstants.c">
+      <Filter>Constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\constants\FontConstants.c">
+      <Filter>Constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\constants\FileConstants.c">
+      <Filter>Constants</Filter>
+    </ClCompile>
+    <ClCompile Include="src\contact\ContactSort.c">
+      <Filter>Contact</Filter>
+    </ClCompile>
+    <ClCompile Include="src\contact\ContactSearch.c">
+      <Filter>Contact</Filter>
+    </ClCompile>
+    <ClCompile Include="src\contact\ContactManager.c">
+      <Filter>Contact</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -74,50 +83,56 @@
     <ClInclude Include="src\utils\utils.h">
       <Filter>Utils</Filter>
     </ClInclude>
-    <ClInclude Include="src\utils\contact\contact.h">
-      <Filter>Utils\Contact</Filter>
-    </ClInclude>
-    <ClInclude Include="src\utils\file\filename.h">
-      <Filter>Utils\File</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\Window.h">
-      <Filter>Ui</Filter>
-    </ClInclude>
     <ClInclude Include="src\views\MainView.h">
       <Filter>Views</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\Label.h">
-      <Filter>Ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\FontConstants.h">
-      <Filter>Ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\TableDisplay.h">
-      <Filter>Ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\types\contactType.h">
-      <Filter>Types</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\Button.h">
-      <Filter>Ui</Filter>
     </ClInclude>
     <ClInclude Include="src\views\ContactFormView.h">
       <Filter>Views</Filter>
     </ClInclude>
+    <ClInclude Include="src\ui\Button.h">
+      <Filter>Ui\Headers</Filter>
+    </ClInclude>
     <ClInclude Include="src\ui\Colors.h">
-      <Filter>Ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\IconConstants.h">
-      <Filter>Ui</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ui\InputField.h">
-      <Filter>Ui</Filter>
+      <Filter>Ui\Headers</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\DropdownList.h">
-      <Filter>Ui</Filter>
+      <Filter>Ui\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\InputField.h">
+      <Filter>Ui\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Label.h">
+      <Filter>Ui\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\TableDisplay.h">
+      <Filter>Ui\Headers</Filter>
     </ClInclude>
     <ClInclude Include="src\ui\TextInput.h">
-      <Filter>Ui</Filter>
+      <Filter>Ui\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ui\Window.h">
+      <Filter>Ui\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\constants\FontConstants.h">
+      <Filter>Constants\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\constants\IconConstants.h">
+      <Filter>Constants\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\constants\FileConstants.h">
+      <Filter>Constants\Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="src\contact\contactType.h">
+      <Filter>Contact</Filter>
+    </ClInclude>
+    <ClInclude Include="src\contact\ContactSort.h">
+      <Filter>Contact</Filter>
+    </ClInclude>
+    <ClInclude Include="src\contact\ContactSearch.h">
+      <Filter>Contact</Filter>
+    </ClInclude>
+    <ClInclude Include="src\contact\ContactManager.h">
+      <Filter>Contact</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

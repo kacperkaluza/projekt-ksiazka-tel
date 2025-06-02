@@ -3,20 +3,21 @@
 #include "MainView.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include "../ui/Label.h"
 #include "../ui/TableDisplay.h"
 #include "../ui/Button.h"
-#include "../ui/TextInput.h"  // Dodaj include TextInput
+#include "../ui/TextInput.h"
 #include "../ui/Colors.h"
-#include "../ui/IconConstants.h"
-#include "../types/contactType.h"
-#include "../utils/contact/contact.h"
-#include "../utils/utils.h"
-#include <stdio.h>
-#include "../ui/FontConstants.h"
-#include "ContactFormView.h"
+#include "../constants/IconConstants.h"
+#include "../constants/FontConstants.h"
+#include "../constants/FileConstants.h"
 #include "../ui/DropdownList.h"
-#include "../utils/file/filename.h"
+#include "../contact/ContactManager.h"
+#include "../contact/ContactSort.h"
+#include "../utils/utils.h"
+#include "../contact/ContactType.h"
+#include "ContactFormView.h"
 
 // Zewnętrzna deklaracja, aby uzyskać dostęp do contact_head z main.c
 extern Contact* contact_head;

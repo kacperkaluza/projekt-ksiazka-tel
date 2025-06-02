@@ -7,10 +7,10 @@
 #include <allegro5/allegro_image.h>
 #include <stdio.h>
 #include "views/MainView.h"
-#include "utils/contact/contact.h"
-#include "types/contactType.h"
 #include "utils/utils.h"
-#include "utils/file/filename.h"
+#include "constants/FileConstants.h"
+#include "contact/ContactType.h"
+#include "contact/ContactManager.h"
 
 Contact* contact_head = NULL;
 
@@ -70,7 +70,10 @@ int main() {
     // Check if we want to generate and save placeholder data
     printf("Do you want to create and save placeholder contacts? (y/n): ");
     char response;
-    scanf(" %c", &response);
+    if (scanf(" %c", &response) != 1) {
+        fprintf(stderr, "Error reading input. Exiting...\n");
+        return -1;
+    }
 
     if (response == 'y' || response == 'Y') {
         // Create placeholder contacts and save to files
@@ -79,8 +82,13 @@ int main() {
 
         // Exit if that's all we needed to do
         printf("Placeholder contacts created and saved. Press Enter to continue to the application...");
-        getchar(); // Consume the newline from previous input
-        getchar(); // Wait for Enter
+        int ch = getchar(); // Consume the newline from previous input
+        if (ch == EOF) {
+            fprintf(stderr, "Error reading input. Exiting...\n");
+            return -1;
+        }
+        (void)ch; // Explicitly indicate that the return value is intentionally ignored
+        //getchar(); // Wait for Enter
     }
 
     if (!al_init()) {
