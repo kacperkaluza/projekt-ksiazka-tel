@@ -8,6 +8,7 @@
 #include "../ui/Colors.h"
 #include "../constants/IconConstants.h"
 #include "../contact/ContactManager.h"
+#include "../contact/ContactType.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -107,7 +108,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width, field_height,
         "Imię", "Wprowadź imię",
         field_font, false,
-        INPUT_VALIDATE_ALPHA_REQUIRED, 50
+        INPUT_VALIDATE_ALPHA_REQUIRED, CONTACT_FIRSTNAME_MAX_LEN
     );
     form->fields[form->field_count++] = form->firstname_field;
 
@@ -118,7 +119,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width, field_height,
         "Nazwisko", "Wprowadź nazwisko",
         field_font, false,
-        INPUT_VALIDATE_ALPHA, 50
+		INPUT_VALIDATE_ALPHA, CONTACT_LASTNAME_MAX_LEN
     );
     form->fields[form->field_count++] = form->lastname_field;
 
@@ -129,7 +130,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width, field_height,
         "Telefon", "Wprowadź numer telefonu",
         field_font, false,
-        INPUT_VALIDATE_PHONE, 20
+        INPUT_VALIDATE_PHONE, CONTACT_PHONE_MAX_LEN
     );
     form->fields[form->field_count++] = form->phone_field;
 
@@ -140,7 +141,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width * 0.7, field_height,
         "Adres - Ulica", "Nazwa ulicy",
         field_font, false,
-        INPUT_VALIDATE_NONE, 50
+		INPUT_VALIDATE_NONE, ADDRESS_STREET_MAX_LEN
     );
     form->fields[form->field_count++] = form->street_field;
 
@@ -150,7 +151,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width * 0.25, field_height,
         "Nr", "Numer",
         field_font, false,
-        INPUT_VALIDATE_NONE, 10
+        INPUT_VALIDATE_NONE, ADDRESS_NUMBER_MAX_LEN
     );
     form->fields[form->field_count++] = form->number_field;
 
@@ -161,7 +162,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width * 0.3, field_height,
         "Kod pocztowy", "00-000",
         field_font, false,
-        INPUT_VALIDATE_NONE, 10
+        INPUT_VALIDATE_NONE, ADDRESS_POSTAL_MAX_LEN
     );
     form->fields[form->field_count++] = form->postal_code_field;
 
@@ -171,7 +172,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width * 0.65, field_height,
         "Miasto", "Wprowadź nazwę miasta",
         field_font, false,
-        INPUT_VALIDATE_ALPHA, 50
+        INPUT_VALIDATE_ALPHA, ADDRESS_CITY_MAX_LEN
     );
     form->fields[form->field_count++] = form->city_field;
 
@@ -182,7 +183,7 @@ void contact_form_view_create(Window* parent_window, Contact* contact_to_edit) {
         field_width, field_height,
         "Kraj", "Wprowadź nazwę kraju",
         field_font, false,
-        INPUT_VALIDATE_ALPHA, 50
+        INPUT_VALIDATE_ALPHA, ADDRESS_COUNTRY_MAX_LEN
     );
     form->fields[form->field_count++] = form->country_field;
 

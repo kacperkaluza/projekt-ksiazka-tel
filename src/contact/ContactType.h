@@ -1,21 +1,15 @@
 #pragma once
 
-// Previous implementation used MAX_LEN = 128 for all fields
-// Let's define more appropriate field lengths
+#define CONTACT_FIRSTNAME_MAX_LEN 30
+#define CONTACT_LASTNAME_MAX_LEN 30
+#define CONTACT_PHONE_MAX_LEN 15 
 
-// Contact fields
-#define CONTACT_FIRSTNAME_MAX_LEN 50
-#define CONTACT_LASTNAME_MAX_LEN 50
-#define CONTACT_PHONE_MAX_LEN 20
+#define ADDRESS_STREET_MAX_LEN 50
+#define ADDRESS_NUMBER_MAX_LEN 5
+#define ADDRESS_POSTAL_MAX_LEN 6
+#define ADDRESS_CITY_MAX_LEN 30
+#define ADDRESS_COUNTRY_MAX_LEN 30
 
-// Address fields
-#define ADDRESS_STREET_MAX_LEN 100
-#define ADDRESS_NUMBER_MAX_LEN 10
-#define ADDRESS_POSTAL_MAX_LEN 10 
-#define ADDRESS_CITY_MAX_LEN 50
-#define ADDRESS_COUNTRY_MAX_LEN 50
-
-// Backward compatibility - keep MAX_LEN for any legacy code
 #define MAX_LEN 128
 
 typedef struct Address {
